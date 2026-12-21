@@ -122,7 +122,7 @@ function panel(title,cls){var p=el('div','panel '+(cls||''));if(title)p.appendCh
 
 function ruler(host,Lt,sym){
   var m=Lt.mean65,sd=Lt.sd90,ir=Lt.ir90;if(m===null||sd===null)return false;
-  var W=700,Ht=112,L=30,PW=W-2*L,y0=36;
+  var W=700,Ht=100,L=30,PW=W-2*L,y0=36;
   function X(v){return L+PW*(100-v)/200}
   function P(v){return m-0.03*v*sd}
   var svg=sv('svg',{viewBox:'0 0 '+W+' '+Ht,width:'100%',role:'img','aria-label':'Ruler showing where '+sym+' sits among the six zones'});
@@ -133,9 +133,6 @@ function ruler(host,Lt,sym){
   edges.forEach(function(v){var x=X(v);sv('line',{x1:x,x2:x,y1:y0-3,y2:y0+3,stroke:dim,'stroke-width':1},svg);
     stx(svg,x,y0+29,(v>0?'+':'')+v,{'text-anchor':'middle','font-size':'10',fill:dim});
     stx(svg,x,y0+41,usd(P(v)),{'text-anchor':'middle','font-size':'10',fill:dim})});
-  stx(svg,X(0),y0+54,'65-day mean',{'text-anchor':'middle','font-size':'9',fill:dim});
-  stx(svg,L,y0+54,'low end of range',{'text-anchor':'start','font-size':'9',fill:dim});
-  stx(svg,W-L,y0+54,'high end of range',{'text-anchor':'end','font-size':'9',fill:dim});
   if(ir!==null&&ir!==undefined){var mx=X(Math.max(-100,Math.min(100,ir)));
     sv('polygon',{points:(mx-6)+','+(y0-11)+' '+(mx+6)+','+(y0-11)+' '+mx+','+(y0-3),fill:'#fff'},svg);
     stx(svg,Math.min(Math.max(mx,90),W-90),y0-16,sym+' '+fmt(ir)+' \u00b7 '+usd(Lt.price),{'text-anchor':'middle','font-size':'13','font-weight':'700',fill:'#fff'})}
