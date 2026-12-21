@@ -80,19 +80,19 @@ function pagebody(sym){
   document.title=me.short+' ('+sym+')';
   var host=document.getElementById('page');host.innerHTML='';
   var side=me.has_ranking;
-  var wrap=el('div',side?'cols':'');
-  if(side){var s=el('div','panel');s.appendChild(el('h3','', 'Rotation Ranking'));var r=el('div');r.id='ranking';s.appendChild(r);wrap.appendChild(s)}
-  var main=el('div');
-  main.appendChild(el('h1','pagetitle',me.full+' ('+sym+')'));
-  main.appendChild(el('p','sub',me.description));
+  var head=el('div','pagehead');
+  head.appendChild(el('h1','pagetitle',me.full+' ('+sym+')'));
+  head.appendChild(el('p','sub',me.description));
   var info=el('div','info'),l=el('div','','Companion Securities: ');
   if(me.companions.length)me.companions.forEach(function(c,n){if(n)l.appendChild(document.createTextNode(', '));l.appendChild(link(c))});else l.appendChild(document.createTextNode('\u2014'));
   info.appendChild(l);info.appendChild(el('div','','Sponsor: '+(me.sponsor&&me.sponsor!=='n/a'?me.sponsor:'\u2014')));
-  main.appendChild(info);
-  if(!side){
-    if(me.why_no_members){var n=el('div','note');n.appendChild(el('strong','','Why no members? '));n.appendChild(document.createTextNode(me.why_no_members+'. With no member securities there is no rotation ranking for this issue.'));main.appendChild(n)}
-    var st=el('div','strip');st.id='strip';main.appendChild(st);
-  }
+  head.appendChild(info);
+  if(!side&&me.why_no_members){var n=el('div','note');n.appendChild(el('strong','','Why no members? '));n.appendChild(document.createTextNode(me.why_no_members+'. With no member securities there is no rotation ranking for this issue.'));head.appendChild(n)}
+  host.appendChild(head);
+  var wrap=el('div',side?'cols':'');
+  if(side){var s=el('div','panel');s.appendChild(el('h3','', 'Rotation Ranking'));var r=el('div');r.id='ranking';s.appendChild(r);wrap.appendChild(s)}
+  var main=el('div');
+  if(!side){var st=el('div','strip');st.id='strip';main.appendChild(st)}
   main.appendChild(el('div','note','Page layout under construction. Histogram, comment, statistics and charts will appear here.'));
   wrap.appendChild(main);host.appendChild(wrap);
 }
