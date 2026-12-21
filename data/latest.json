@@ -229,7 +229,7 @@
   },
   "NVDA": {
    "date": "2026-12-18",
-   "price": null,
+   "price": 141.22,
    "iv": null,
    "ir90": null,
    "zone90": null,
@@ -244,7 +244,7 @@
   },
   "GLD": {
    "date": "2026-12-18",
-   "price": null,
+   "price": 333.99,
    "iv": null,
    "ir90": null,
    "zone90": null,
@@ -274,7 +274,7 @@
   },
   "TLT": {
    "date": "2026-12-18",
-   "price": null,
+   "price": 80.34,
    "iv": null,
    "ir90": null,
    "zone90": null,
@@ -289,7 +289,7 @@
   },
   "FXI": {
    "date": "2026-12-18",
-   "price": null,
+   "price": 30.6,
    "iv": null,
    "ir90": null,
    "zone90": null,

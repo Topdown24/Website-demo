@@ -11,7 +11,8 @@
   ],
   "sponsor": "First Trust",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 2,
@@ -25,7 +26,8 @@
   ],
   "sponsor": "First Trust",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 3,
@@ -39,7 +41,8 @@
   ],
   "sponsor": "First Trust",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 4,
@@ -53,7 +56,8 @@
   ],
   "sponsor": "State Street",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 5,
@@ -67,7 +71,8 @@
   ],
   "sponsor": "State Street",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 6,
@@ -81,7 +86,8 @@
   ],
   "sponsor": "State Street",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 7,
@@ -95,7 +101,8 @@
   ],
   "sponsor": "State Street",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 8,
@@ -109,7 +116,8 @@
   ],
   "sponsor": "State Street",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 9,
@@ -123,7 +131,8 @@
   ],
   "sponsor": "State Street",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 10,
@@ -137,7 +146,8 @@
   ],
   "sponsor": "State Street",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 11,
@@ -151,7 +161,8 @@
   ],
   "sponsor": "State Street",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 12,
@@ -165,7 +176,8 @@
   ],
   "sponsor": "State Street",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 13,
@@ -179,7 +191,8 @@
   ],
   "sponsor": "State Street",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 14,
@@ -193,7 +206,8 @@
   ],
   "sponsor": "State Street",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 15,
@@ -207,7 +221,8 @@
   ],
   "sponsor": "State Street",
   "why_no_members": "",
-  "has_ranking": true
+  "has_ranking": true,
+  "member_of": []
  },
  {
   "order": 16,
@@ -219,7 +234,13 @@
   "companions": [],
   "sponsor": "",
   "why_no_members": "",
-  "has_ranking": false
+  "has_ranking": false,
+  "member_of": [
+   "SPY",
+   "XLK",
+   "QQEW",
+   "QTEC"
+  ]
  },
  {
   "order": 17,
@@ -233,7 +254,8 @@
   ],
   "sponsor": "State Street",
   "why_no_members": "Fund holds physical gold; no members",
-  "has_ranking": false
+  "has_ranking": false,
+  "member_of": []
  },
  {
   "order": 18,
@@ -247,7 +269,8 @@
   ],
   "sponsor": "iShares (BlackRock)",
   "why_no_members": "Fund holds Bitcoin; no member securities",
-  "has_ranking": false
+  "has_ranking": false,
+  "member_of": []
  },
  {
   "order": 19,
@@ -261,7 +284,8 @@
   ],
   "sponsor": "iShares (BlackRock)",
   "why_no_members": "Fund holds long-term treasury bonds; no members",
-  "has_ranking": false
+  "has_ranking": false,
+  "member_of": []
  },
  {
   "order": 20,
@@ -275,6 +299,7 @@
   ],
   "sponsor": "iShares (BlackRock)",
   "why_no_members": "Fund holds securities listed on Hong Kong Exchange",
-  "has_ranking": false
+  "has_ranking": false,
+  "member_of": []
  }
 ]

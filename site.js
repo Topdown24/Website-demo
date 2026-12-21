@@ -81,6 +81,7 @@ function stx(p,x,y,txt,at){var e=sv('text',at||{},p);e.setAttribute('x',x);e.set
 function zoneOf(ir){return ir===null||ir===undefined?null:ir>=67?1:ir>=34?2:ir>0?3:ir>-34?4:ir>-67?5:6}
 var ZC=['#1f9d57','#6bb54a','#c3c94a','#e5b83c','#e8803c','#d94a4a'];
 function zoneChart(host,sym){
+  if(!hasData(D.hist.ir90[sym])){return nodata(host,'Building history. Zone readings begin once implied volatility entries start.')}
   var H=D.hist,n=30,d=H.dates.slice(-n),a=H.ir90[sym].slice(-n),b=H.ir10[sym].slice(-n);
   var W=600,Ht=230,L=52,R=10,T=10,B=28,pw=W-L-R,ph=Ht-T-B,slot=pw/n;
   var svg=sv('svg',{viewBox:'0 0 '+W+' '+Ht,width:'100%',role:'img','aria-label':'30-day zone chart for '+sym});
@@ -96,21 +97,61 @@ function zoneChart(host,sym){
   host.appendChild(svg);
   var lg=el('div','legend');lg.appendChild(el('span','','Bars: 90-day zone'));lg.appendChild(el('span','','Line: 10-day zone'));host.appendChild(lg);
 }
-function priceChart(host,sym){
-  var H=D.hist,d=H.dates,p=H.price[sym],W=600,Ht=230,L=52,R=10,T=10,B=28,pw=W-L-R,ph=Ht-T-B;
-  var vals=p.filter(function(v){return v!==null});if(!vals.length)return;
-  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
-  function X(i){return L+pw*i/(p.length-1)}function Y(v){return T+ph*(1-(v-lo)/(hi-lo))}
-  var svg=sv('svg',{viewBox:'0 0 '+W+' '+Ht,width:'100%',role:'img','aria-label':'Price chart for '+sym});
-  for(var k=0;k<=4;k++){var v=lo+(hi-lo)*k/4,y=Y(v);sv('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:'#22304d','stroke-width':1},svg);stx(svg,L-6,y+4,v.toFixed(2),{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'})}
-  var pts=[];p.forEach(function(v,i){if(v!==null)pts.push(X(i)+','+Y(v))});
-  sv('polyline',{points:pts.join(' '),fill:'none',stroke:'#6fb1ff','stroke-width':2},svg);
-  var last=p.length-1;sv('circle',{cx:X(last),cy:Y(p[last]),r:3.5,fill:'#fff'},svg);
-  stx(svg,L,Ht-8,md(d[0]),{'font-size':'11',fill:'#8d9ab5'});stx(svg,W-R,Ht-8,md(d[last]),{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'});
+function hasData(arr){return arr&&arr.some(function(v){return v!==null&&v!==undefined})}
+function nodata(host,msg){host.appendChild(el('div','building',msg))}
+function lineChart(host,dates,series,fmtY,label){
+  var W=600,Ht=230,L=52,R=10,T=10,B=28,pw=W-L-R,ph=Ht-T-B,all=[];
+  series.forEach(function(s){s.v.forEach(function(v){if(v!==null&&v!==undefined)all.push(v)})});
+  var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+  var n=dates.length;function X(i){return L+pw*i/(n-1)}function Y(v){return T+ph*(1-(v-lo)/(hi-lo))}
+  var svg=sv('svg',{viewBox:'0 0 '+W+' '+Ht,width:'100%',role:'img','aria-label':label});
+  for(var k=0;k<=4;k++){var v=lo+(hi-lo)*k/4,y=Y(v);sv('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:'#22304d','stroke-width':1},svg);stx(svg,L-6,y+4,fmtY(v),{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'})}
+  series.forEach(function(s){var pts=[],last=-1;s.v.forEach(function(v,i){if(v!==null&&v!==undefined){pts.push(X(i)+','+Y(v));last=i}});
+    if(pts.length>1)sv('polyline',{points:pts.join(' '),fill:'none',stroke:s.c,'stroke-width':2},svg);
+    if(last>=0)sv('circle',{cx:X(last),cy:Y(s.v[last]),r:3.5,fill:'#fff'},svg)});
+  stx(svg,L,Ht-8,md(dates[0]),{'font-size':'11',fill:'#8d9ab5'});stx(svg,W-R,Ht-8,md(dates[n-1]),{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'});
   host.appendChild(svg);
 }
+function priceChart(host,sym){var H=D.hist;if(!hasData(H.price[sym]))return nodata(host,'Building history');lineChart(host,H.dates,[{v:H.price[sym],c:'#6fb1ff'}],function(v){return v.toFixed(2)},'Price chart for '+sym)}
+function ivChart(host,sym){var H=D.hist;if(!hasData(H.iv[sym]))return nodata(host,'Building history');lineChart(host,H.dates,[{v:H.iv[sym],c:'#e5b83c'}],function(v){return Math.round(v)+'%'},'Implied volatility chart for '+sym)}
+function irChart(host,sym){var H=D.hist;if(!hasData(H.ir90[sym])&&!hasData(H.ir10[sym]))return nodata(host,'Building history. IR readings begin once implied volatility entries start.');
+  lineChart(host,H.dates,[{v:H.ir90[sym],c:'#6fb1ff'},{v:H.ir10[sym],c:'#fff'}],function(v){return Math.round(v)},'Implied Risk history for '+sym);
+  var lg=el('div','legend');lg.appendChild(el('span','','Blue: 90-day IR'));lg.appendChild(el('span','','White: 10-day IR'));host.appendChild(lg)}
 function usd(n){return n===null||n===undefined?'\u2014':'$'+Number(n).toFixed(2)}
 function panel(title,cls){var p=el('div','panel '+(cls||''));if(title)p.appendChild(el('h3','',title));return p}
+
+function statsComment(me,Lt,sym,opt){
+  var sp=panel(null),sr=el('div','statrow');
+  [['Close',usd(Lt.price)],['Implied Volatility',Lt.iv===null?'\u2014':Lt.iv+'%']].forEach(function(x){var b=el('div','stat');b.appendChild(el('div','sl',x[0]));b.appendChild(el('div','sv',x[1]));sr.appendChild(b)});
+  sp.appendChild(sr);
+  var cm=el('div','cbox');cm.appendChild(el('div','cdate',md(D.latest.as_of)));cm.appendChild(el('div','ctext','Daily comment to come.'));sp.appendChild(cm);
+  if(opt){var oc=el('div','cbox ocbox');oc.appendChild(el('div','cdate','Weekly option comment'));oc.appendChild(el('div','ctext','Weekly option comment to come.'));sp.appendChild(oc)}
+  return sp;
+}
+function nonRanking(host,me,Lt,sym){
+  var st=el('div','strip');st.id='strip';host.appendChild(st);strip(st,sym);
+  var isIssue=me.type==='Issue';
+  if(isIssue){
+    var mo=el('div','memberof');mo.appendChild(el('strong','','Member of (among our 20): '));
+    me.member_of.forEach(function(c,n){if(n)mo.appendChild(document.createTextNode(', '));mo.appendChild(link(c))});
+    host.appendChild(mo);
+  } else {
+    var hb=panel(null,'hblock');
+    hb.appendChild(el('h2','title',me.full+' ('+sym+') \u2014 90-Day Implied Risk Histogram'));
+    hb.appendChild(el('p','sub','With no member securities there is no rotation ranking for this issue, so its histogram shows only itself.'));
+    if(Lt.range_low!==null){var rg=el('p','range');rg.appendChild(el('strong','','Expected 90-Day Trading Range: '));rg.appendChild(document.createTextNode(usd(Lt.range_low)+' \u2013 '+usd(Lt.range_high)));hb.appendChild(rg);
+      hb.appendChild(el('p','fine','The 65-day mean of '+usd(Lt.mean65)+' plus and minus three standard deviations (IR +100 to -100).'))}
+    else hb.appendChild(el('p','fine','The Expected 90-Day Trading Range appears once implied volatility entries begin.'));
+    var h=el('div');h.id='histogram';hb.appendChild(h);host.appendChild(hb);
+    buildHistogram(h,[me],sym,'90');
+  }
+  var sp=statsComment(me,Lt,sym,true);sp.className+=' wide';host.appendChild(sp);
+  var g=el('div','chartgrid');
+  var charts=isIssue?[['Implied Risk history',irChart],['Price \u2014 last 90 days',priceChart],['Implied volatility',ivChart]]
+                    :[['Zone history \u2014 last 30 days',zoneChart],['Price \u2014 last 90 days',priceChart]];
+  charts.forEach(function(c){var p=panel(c[0]);c[1](p,sym);g.appendChild(p)});
+  host.appendChild(g);
+}
 
 function pagebody(sym){
   var me=D.issues.filter(function(i){return i.symbol===sym})[0],Lt=D.latest.issues[sym];
@@ -126,10 +167,7 @@ function pagebody(sym){
   head.appendChild(info);
   if(!side&&me.why_no_members){var n=el('div','note');n.appendChild(el('strong','','Why no members? '));n.appendChild(document.createTextNode(me.why_no_members+'. With no member securities there is no rotation ranking for this issue.'));head.appendChild(n)}
   host.appendChild(head);
-  if(!side){
-    var st=el('div','strip');st.id='strip';host.appendChild(st);
-    host.appendChild(el('div','note','Page layout under construction. Histogram, comment, statistics and charts will appear here.'));return;
-  }
+  if(!side){nonRanking(host,me,Lt,sym);return}
   /* histogram block, full width */
   var hb=panel(null,'hblock');
   hb.appendChild(el('h2','title',me.full+' ('+sym+') \u2014 90-Day Implied Risk Histogram'));
