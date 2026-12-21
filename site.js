@@ -120,6 +120,30 @@ function irChart(host,sym){var H=D.hist;if(!hasData(H.ir90[sym])&&!hasData(H.ir1
 function usd(n){return n===null||n===undefined?'\u2014':'$'+Number(n).toFixed(2)}
 function panel(title,cls){var p=el('div','panel '+(cls||''));if(title)p.appendChild(el('h3','',title));return p}
 
+function ruler(host,Lt,sym){
+  var m=Lt.mean65,sd=Lt.sd90,ir=Lt.ir90;if(m===null||sd===null)return false;
+  var W=700,Ht=150,L=30,PW=W-2*L,y0=40,bh=30;
+  function X(v){return L+PW*(100-v)/200}
+  function P(v){return m-0.03*v*sd}
+  var svg=sv('svg',{viewBox:'0 0 '+W+' '+Ht,width:'100%',role:'img','aria-label':'Ruler showing where '+sym+' sits among the six zones'});
+  var edges=[100,67,34,0,-34,-67,-100];
+  for(var z=0;z<6;z++){sv('rect',{x:X(edges[z]),y:y0,width:X(edges[z+1])-X(edges[z]),height:bh,fill:ZC[z],stroke:'#0e1420','stroke-width':1},svg);
+    stx(svg,(X(edges[z])+X(edges[z+1]))/2,y0+bh/2+4,'Zone '+(z+1),{'text-anchor':'middle','font-size':'12','font-weight':'700',fill:'#0b0f18'})}
+  edges.forEach(function(v,i){var x=X(v);sv('line',{x1:x,x2:x,y1:y0+bh,y2:y0+bh+6,stroke:'#8d9ab5'},svg);
+    stx(svg,x,y0+bh+20,(v>0?'+':'')+v,{'text-anchor':'middle','font-size':'12',fill:'#e6ebf5'});
+    stx(svg,x,y0+bh+38,usd(P(v)),{'text-anchor':'middle','font-size':'12',fill:'#8d9ab5'})});
+  stx(svg,X(0),y0+bh+54,'65-day mean',{'text-anchor':'middle','font-size':'11',fill:'#8d9ab5'});
+  stx(svg,L,y0+bh+54,'low end of range',{'text-anchor':'start','font-size':'11',fill:'#8d9ab5'});
+  stx(svg,W-L,y0+bh+54,'high end of range',{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'});
+  if(ir!==null&&ir!==undefined){var mx=X(Math.max(-100,Math.min(100,ir)));
+    sv('polygon',{points:(mx-7)+','+(y0-12)+' '+(mx+7)+','+(y0-12)+' '+mx+','+(y0-1),fill:'#fff'},svg);
+    stx(svg,Math.min(Math.max(mx,90),W-90),y0-18,sym+' '+fmt(ir)+' \u00b7 '+usd(Lt.price),{'text-anchor':'middle','font-size':'13','font-weight':'700',fill:'#fff'})}
+  host.appendChild(svg);
+  var c=el('div','rulernote');
+  c.appendChild(el('p','','Read the ruler left to right: a positive IR means the price is below its 65-day mean, a negative IR means it is above. The numbers under each tick are the prices where each zone begins.'));
+  c.appendChild(el('p','','Implied volatility of '+(Lt.iv===null?'\u2014':Lt.iv+'%')+' sets the width. It converts to a 90-day standard deviation of '+usd(sd)+', and three of them either side of the mean ('+usd(m)+') make the Expected 90-Day Trading Range of '+usd(Lt.range_low)+' to '+usd(Lt.range_high)+'.'));
+  host.appendChild(c);return true;
+}
 function irLine(Lt){
   var d=el('div','irline');
   [['90-Day Implied Risk',Lt.ir90,Lt.zone90],['10-Day Implied Risk',Lt.ir10,Lt.zone10]].forEach(function(x){
@@ -140,16 +164,13 @@ function nonRanking(host,me,Lt,sym){
   var isIssue=me.type==='Issue';
   host.appendChild(irLine(Lt));
   host.appendChild(statRow(Lt));
-  if(!isIssue){
-    var hb=panel(null,'hblock');
-    hb.appendChild(el('h2','title',me.full+' ('+sym+') \u2014 90-Day Implied Risk Histogram'));
-    hb.appendChild(el('p','sub','With no member securities there is no rotation ranking for this issue, so its histogram shows only itself.'));
-    if(Lt.range_low!==null){var rg=el('p','range');rg.appendChild(el('strong','','Expected 90-Day Trading Range: '));rg.appendChild(document.createTextNode(usd(Lt.range_low)+' \u2013 '+usd(Lt.range_high)));hb.appendChild(rg);
-      hb.appendChild(el('p','fine','The 65-day mean of '+usd(Lt.mean65)+' plus and minus three standard deviations (IR +100 to -100).'))}
-    else hb.appendChild(el('p','fine','The Expected 90-Day Trading Range appears once implied volatility entries begin.'));
-    var h=el('div');h.id='histogram';hb.appendChild(h);host.appendChild(hb);
-    buildHistogram(h,[me],sym,'90');
-  }
+  var hb=panel(null,'hblock');
+  hb.appendChild(el('h2','title',me.full+' ('+sym+') \u2014 90-Day Implied Risk Histogram'));
+  hb.appendChild(el('p','sub',isIssue?'A single issue has no member securities to rank, so its histogram shows only itself.':'With no member securities there is no rotation ranking for this issue, so its histogram shows only itself.'));
+  var h=el('div');h.id='histogram';hb.appendChild(h);
+  buildHistogram(h,[me],sym,'90');
+  if(!ruler(hb,Lt,sym))hb.appendChild(el('p','fine','The ruler and the Expected 90-Day Trading Range appear once implied volatility entries begin.'));
+  host.appendChild(hb);
   var sp=statsComment(me,Lt,sym,true,true);sp.className+=' wide';host.appendChild(sp);
   var g=el('div','chartgrid');
   var charts=isIssue?[['Implied Risk history',irChart],['Price \u2014 last 90 days',priceChart],['Implied volatility',ivChart]]
