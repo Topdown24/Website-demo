@@ -1,0 +1,280 @@
+[
+ {
+  "order": 1,
+  "symbol": "QQEW",
+  "type": "ETF",
+  "short": "NDX Equal Weight ETF",
+  "full": "First Trust Nasdaq-100 Select Equal Weight ETF",
+  "description": "The Nasdaq-100 Select Equal Weight ETF seeks investment results that correspond generally to the price and yield (before the Fund's fees and expenses) of an equity index called the Nasdaq-100 Select Equal Weight Index.",
+  "companions": [
+   "NVDA"
+  ],
+  "sponsor": "First Trust",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 2,
+  "symbol": "QTEC",
+  "type": "ETF",
+  "short": "NDX EW Tech ETF",
+  "full": "First Trust NASDAQ-100-Technology Sector Index Fund",
+  "description": "The First Trust NASDAQ-100-Technology Sector Index Fund is an exchange-traded index fund that seek to replicate as closely as possible, before fees and expenses, the price and yield of the Nasdaq-100 Technology Sector Index.",
+  "companions": [
+   "QQEW"
+  ],
+  "sponsor": "First Trust",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 3,
+  "symbol": "QQXT",
+  "type": "ETF",
+  "short": "NDX EW Non-Tech ETF",
+  "full": "First Trust Nasdaq-100 Ex-Technology Sector Index Fund",
+  "description": "The Nasdaq-100 Ex-Technology Sector Index Fund seeks investment results that correspond generally to the price and yield (before the Fund's fees and expenses) of an equity index called the Nasdaq-100 Ex-Tech Sector Index.",
+  "companions": [
+   "QTEC"
+  ],
+  "sponsor": "First Trust",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 4,
+  "symbol": "SPY",
+  "type": "ETF",
+  "short": "SPX ETF",
+  "full": "State Street SPDR S&P 500 ETF Trust",
+  "description": "The SPDR S&P 500 ETF Trust is an exchange-traded fund that tracks the performance of the S&P 500 Index.",
+  "companions": [
+   "NVDA"
+  ],
+  "sponsor": "State Street",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 5,
+  "symbol": "XLK",
+  "type": "ETF",
+  "short": "SPX Technology ETF",
+  "full": "State Street Information Technology Select Sector SPDR",
+  "description": "The Technology Select Sector Index seeks to provide an effective representation of the technology sector of the S&P 500 Index.",
+  "companions": [
+   "SPY"
+  ],
+  "sponsor": "State Street",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 6,
+  "symbol": "XLF",
+  "type": "ETF",
+  "short": "SPX Financial ETF",
+  "full": "State Street Financial Select Sector SPDR",
+  "description": "The Financial Select Sector Index seeks to provide an effective representation of the financial sector of the S&P 500 Index.",
+  "companions": [
+   "SPY"
+  ],
+  "sponsor": "State Street",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 7,
+  "symbol": "XLV",
+  "type": "ETF",
+  "short": "SPX Health Care ETF",
+  "full": "State Street Healthcare Select Sector SPDR",
+  "description": "The Healthcare Select Sector Index seeks to provide an effective representation of the health care sector of the S&P 500 Index.",
+  "companions": [
+   "SPY"
+  ],
+  "sponsor": "State Street",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 8,
+  "symbol": "XLE",
+  "type": "ETF",
+  "short": "SPX Energy ETF",
+  "full": "State Street Energy Select Sector SPDR",
+  "description": "The Energy Select Sector Index seeks to provide an effective representation of the energy sector of the S&P 500 Index.",
+  "companions": [
+   "SPY"
+  ],
+  "sponsor": "State Street",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 9,
+  "symbol": "XLI",
+  "type": "ETF",
+  "short": "SPX Industrial ETF",
+  "full": "State Street Industrials Select Sector SPDR",
+  "description": "The Industrials Select Sector Index seeks to provide an effective representation of the industrial sector of the S&P 500 Index.",
+  "companions": [
+   "SPY"
+  ],
+  "sponsor": "State Street",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 10,
+  "symbol": "XLY",
+  "type": "ETF",
+  "short": "SPX Consumer Dis ETF",
+  "full": "State Street Consumer Discretionary Select Sector SPDR",
+  "description": "The Consumer Discretionary Select Sector Index seeks to provide an effective representation of the consumer discretionary sector of the S&P 500 Index.",
+  "companions": [
+   "SPY"
+  ],
+  "sponsor": "State Street",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 11,
+  "symbol": "XLP",
+  "type": "ETF",
+  "short": "SPX Consumer Sta ETF",
+  "full": "State Street Consumer Staples Select Sector SPDR",
+  "description": "The Consumer Staples Select Sector Index seeks to provide an effective representation of the consumer staples sector of the S&P 500 Index.",
+  "companions": [
+   "SPY"
+  ],
+  "sponsor": "State Street",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 12,
+  "symbol": "XLU",
+  "type": "ETF",
+  "short": "SPX Utilities ETF",
+  "full": "State Street Utilities Select Sector SPDR",
+  "description": "The Utilities Select Sector Index seeks to provide an effective representation of the utilities sector of the S&P 500 Index.",
+  "companions": [
+   "SPY"
+  ],
+  "sponsor": "State Street",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 13,
+  "symbol": "XLB",
+  "type": "ETF",
+  "short": "SPX Materials ETF",
+  "full": "State Street Materials Select Sector SPDR",
+  "description": "The Materials Select Sector Index seeks to provide an effective representation of the materials sector of the S&P 500 Index.",
+  "companions": [
+   "SPY"
+  ],
+  "sponsor": "State Street",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 14,
+  "symbol": "XLRE",
+  "type": "ETF",
+  "short": "SPX RE ETF",
+  "full": "State Street Real Estate Select Sector SPDR",
+  "description": "The Real Estate Select Sector Index includes companies from the following industries: real estate management and development and REITs, excluding mortgage REITs.",
+  "companions": [
+   "SPY"
+  ],
+  "sponsor": "State Street",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 15,
+  "symbol": "XLC",
+  "type": "ETF",
+  "short": "SPX Comm Serv ETF",
+  "full": "State Street Communication Services Select Sector SPDR",
+  "description": "The Communication Services Select Sector Index seeks to provide an effective representation of the communication services sector of the S&P 500 Index.",
+  "companions": [
+   "SPY"
+  ],
+  "sponsor": "State Street",
+  "why_no_members": "",
+  "has_ranking": true
+ },
+ {
+  "order": 16,
+  "symbol": "NVDA",
+  "type": "Issue",
+  "short": "NVIDIA",
+  "full": "NVIDIA Corporation",
+  "description": "NVIDIA is the world leader in SI and accelerated computing.",
+  "companions": [],
+  "sponsor": "",
+  "why_no_members": "",
+  "has_ranking": false
+ },
+ {
+  "order": 17,
+  "symbol": "GLD",
+  "type": "ETF, no members",
+  "short": "Gold ETF",
+  "full": "State Street Gold Select Sector SPDR",
+  "description": "The SPDR Gold Trust seeks for the shares to reflect the performance of the price of gold bullion, less the Trust's expenses.",
+  "companions": [
+   "TLT"
+  ],
+  "sponsor": "State Street",
+  "why_no_members": "Fund holds physical gold; no members",
+  "has_ranking": false
+ },
+ {
+  "order": 18,
+  "symbol": "IBIT",
+  "type": "ETF, no members",
+  "short": "Bitcoin ETF",
+  "full": "iShares Bitcoin Trust ETF",
+  "description": "The Bitcoin Trust ETF seeks to reflect generally the performance of the price of bitcoin.",
+  "companions": [
+   "GLD"
+  ],
+  "sponsor": "iShares (BlackRock)",
+  "why_no_members": "Fund holds Bitcoin; no member securities",
+  "has_ranking": false
+ },
+ {
+  "order": 19,
+  "symbol": "TLT",
+  "type": "ETF, no members",
+  "short": "Long term Tbond ETF",
+  "full": "iShares 20 Year Bond ETF",
+  "description": "The 20+ Year Treasury Bond ETF seeks to track the investment results of an index composed of U.S. Treasury bonds with remaining maturities greater than twenty years.",
+  "companions": [
+   "GLD"
+  ],
+  "sponsor": "iShares (BlackRock)",
+  "why_no_members": "Fund holds long-term treasury bonds; no members",
+  "has_ranking": false
+ },
+ {
+  "order": 20,
+  "symbol": "FXI",
+  "type": "ETF, no members",
+  "short": "China Large Cap ETF",
+  "full": "iShares China Large-Cap ETF",
+  "description": "The China Large-Cap ETF seeks to track the investment results of an index composed of large-capitalization Chinese equities that trade on the Hong Kong Stock Exchange.",
+  "companions": [
+   "SPY"
+  ],
+  "sponsor": "iShares (BlackRock)",
+  "why_no_members": "Fund holds securities listed on Hong Kong Exchange",
+  "has_ranking": false
+ }
+]
