@@ -1,4 +1,18 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Reports</title><link rel="stylesheet" href="style.css"></head>
-<body><div class="top"><a href="index.html">&larr; Home</a></div>
-<div class="wrap"><h1 class="pagetitle">Monthly Reports</h1><div class="note">Report depository under construction.</div></div></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monthly Reports</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="top"><a href="index.html">&larr; Home</a><span></span></div>
+<div class="wrap">
+<h1 class="pagetitle">Monthly Reports</h1>
+<div class="panel" id="list" style="max-width:640px;margin:20px auto"></div>
+</div>
+<script>
+fetch('reports/index.json').then(function(r){return r.json()}).then(function(items){
+  var box=document.getElementById('list');
+  if(!items.length){var p=document.createElement('p');p.className='sub';p.textContent='No reports have been published yet.';box.appendChild(p);return}
+  items.sort(function(a,b){return a.month<b.month?1:-1});
+  items.forEach(function(it){var row=document.createElement('div');row.className='sprow';
+    var a=document.createElement('a');a.href='reports/'+it.file;a.textContent=it.label+' Report';row.appendChild(a);box.appendChild(row)});
+}).catch(function(){document.getElementById('list').textContent='Reports could not be loaded.'});
+</script></body></html>

@@ -7,6 +7,7 @@ function get(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);ret
 function fmt(n){return n===null||n===undefined?null:(n>0?'+'+n:String(n))}
 function md(s){var p=s.split('-');return (+p[1])+'/'+(+p[2])}
 function scopeFor(sym){
+  if(D.scope)return D.scope;
   var all=D.issues.filter(function(i){return i.symbol});
   if(sym==='SPY'){var s=['SPY','XLK','XLF','XLV','XLE','XLI','XLY','XLP','XLU','XLB','XLRE','XLC'];return all.filter(function(i){return s.indexOf(i.symbol)>=0})}
   return all;
@@ -182,6 +183,33 @@ function nonRanking(host,me,Lt,sym){
   host.appendChild(bt);
 }
 
+function sponsorPage(slug){
+  var sp=D.sponsors.filter(function(x){return x.slug===slug})[0];
+  D.scope=D.issues.filter(function(i){return i.sponsor===sp.match});
+  document.title=sp.title;
+  var host=document.getElementById('page');host.innerHTML='';
+  var nav=el('div','sponsornav');
+  D.sponsors.forEach(function(x){if(x.slug===slug)return;var a=el('a','',x.title.replace(' ETFs',''));a.href='sponsor-'+x.slug+'.html';nav.appendChild(a)});
+  host.appendChild(nav);
+  host.appendChild(el('h1','pagetitle',sp.title));
+  var d=el('p','sub sponsordesc clamp',sp.description);host.appendChild(d);
+  var more=el('button','morebtn','Read more');more.onclick=function(){var c=d.classList.toggle('clamp');more.textContent=c?'Read more':'Show less'};
+  var mw=el('div','morewrap');mw.appendChild(more);host.appendChild(mw);
+  host.appendChild(el('p','fine','Information gathered from company website.'));
+  var hb=panel(null,'hblock');hb.appendChild(el('h2','title',sp.title+' \u2014 90-Day Histogram'));
+  var h=el('div');h.id='histogram';hb.appendChild(h);host.appendChild(hb);
+  var rp=panel(null);rp.appendChild(el('h2','title',sp.title+' \u2014 Rotation Ranking'));var r=el('div');r.id='ranking';rp.appendChild(r);host.appendChild(rp);
+  var wm=D.scope.filter(function(i){return i.has_ranking}),wo=D.scope.filter(function(i){return !i.has_ranking});
+  var g=el('div','chartgrid');
+  [['With Members',wm],['Without Members',wo]].forEach(function(x){
+    var p=panel(sp.title+' \u2014 '+x[0]);
+    if(!x[1].length)p.appendChild(el('div','building','None in our system'));
+    x[1].forEach(function(i){var row=el('div','sprow');row.appendChild(link(i.symbol));row.appendChild(el('span','',' '+i.short));p.appendChild(row)});
+    g.appendChild(p)});
+  host.appendChild(g);
+  host.appendChild(el('p','fine','ETFs with members have pages with histograms and rankings. ETFs without members do not, because their holdings cannot be ranked.'));
+}
+
 function pagebody(sym){
   var me=D.issues.filter(function(i){return i.symbol===sym})[0],Lt=D.latest.issues[sym];
   document.title=me.short+' ('+sym+')';
@@ -192,7 +220,10 @@ function pagebody(sym){
   head.appendChild(el('p','sub',me.description));
   var info=el('div','info'),l=el('div','','Companion Securities: ');
   if(me.companions.length)me.companions.forEach(function(c,n){if(n)l.appendChild(document.createTextNode(', '));l.appendChild(link(c))});else l.appendChild(document.createTextNode('\u2014'));
-  info.appendChild(l);info.appendChild(el('div','','Sponsor: '+(me.sponsor&&me.sponsor!=='n/a'?me.sponsor:'\u2014')));
+  info.appendChild(l);
+  var spd=el('div','','Sponsor: '),spm=D.sponsors.filter(function(x){return x.match===me.sponsor})[0];
+  if(spm){var sa=el('a','',me.sponsor.replace(' (BlackRock)',''));sa.href='sponsor-'+spm.slug+'.html';spd.appendChild(sa)}else spd.appendChild(document.createTextNode(me.sponsor&&me.sponsor!=='n/a'?me.sponsor:'\u2014'));
+  info.appendChild(spd);
   head.appendChild(info);
   if(!side&&me.why_no_members){var n=el('div','note');n.appendChild(el('strong','','Why no members? '));n.appendChild(document.createTextNode(me.why_no_members+'. With no member securities there is no rotation ranking for this issue.'));head.appendChild(n)}
   host.appendChild(head);
@@ -221,11 +252,12 @@ function pagebody(sym){
   wrap.appendChild(right);host.appendChild(wrap);
 }
 
-Promise.all([get('data/issues.json'),get('data/latest.json'),get('data/history.json')]).then(function(a){
-  D.issues=a[0];D.latest=a[1];D.hist=a[2];
-  var sym=document.body.getAttribute('data-symbol');
+Promise.all([get('data/issues.json'),get('data/latest.json'),get('data/history.json'),get('data/sponsors.json')]).then(function(a){
+  D.issues=a[0];D.latest=a[1];D.hist=a[2];D.sponsors=a[3];
+  var sym=document.body.getAttribute('data-symbol'),spg=document.body.getAttribute('data-sponsor');
   shell(sym);
   if(sym)pagebody(sym);
+  if(spg)sponsorPage(spg);
   var f=document.getElementById('asof');if(f)f.textContent='Based on the prior close ('+md(D.latest.as_of)+'); conditions can change at the open.';
   refresh();
 }).catch(function(e){document.body.appendChild(el('p','foot','Data could not be loaded.'))});

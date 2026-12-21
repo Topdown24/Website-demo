@@ -44,7 +44,7 @@ table.rank tr.cur td{background:#26334f}
 .hblock{margin-bottom:20px}
 .hblock h2.title{margin:6px 0 4px;font-size:1.25rem}
 .range{text-align:center;margin:6px 0 0;font-size:1.05rem}
-.fine{text-align:center;color:var(--dim);font-size:.8rem;margin:0 0 12px}
+.fine{text-align:center;color:var(--dim);font-size:.8rem;margin:10px 0 12px}
 .rightcol{display:flex;flex-direction:column;gap:20px}
 .rightcol h3,.cols h3{margin:0 0 8px;font-size:1.05rem}
 .statrow{display:flex;gap:30px;justify-content:center;margin-bottom:12px}
@@ -70,3 +70,10 @@ table.rank{}
 .rulernote{max-width:700px;margin:0 auto;color:#6f7c97;font-size:.76rem;text-align:center}
 .rulernote p{margin:4px 0}
 .hblock svg{display:block;max-width:760px;margin:14px auto 0}
+.sponsornav{display:flex;gap:16px;justify-content:flex-end;margin:0 0 6px}
+.sponsordesc{max-width:760px;margin:0 auto 4px}
+.sponsordesc.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.morewrap{text-align:center;margin-bottom:6px}
+.morebtn{background:none;border:none;color:var(--accent);cursor:pointer;font-size:.9rem}
+.sprow{padding:3px 0;border-bottom:1px solid #1d2740}.sprow span{color:var(--dim)}
+.hblock h2.title,.panel h2.title{margin:4px 0 10px;font-size:1.2rem}
