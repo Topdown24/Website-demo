@@ -2,7 +2,7 @@ import json,sys
 sys.path.insert(0,'/home/claude/build')
 from issues_src import ISSUES
 out=sys.argv[1]
-H=json.loads(json.load(open("/tmp/claude-tool-results/7ddd4d93-c2ed-5d38-9ccf-b47692cac23f/toolu_01EUggnxGWzRTnxPvzm41FB9-1b0f74b0.json"))[0]["text"])["values"]
+H=json.loads(json.load(open("/tmp/claude-tool-results/7ddd4d93-c2ed-5d38-9ccf-b47692cac23f/toolu_01W2M6uE7ftSH3JYS68tfnHM-5746ed19.json"))[0]["text"])["values"]
 dates=H[0][1:]
 def tbl(start):
     d={}
@@ -12,19 +12,18 @@ def tbl(start):
     return d
 ir90,ir10,px,iv=tbl(0),tbl(24),tbl(48),tbl(72)
 # fill price series for the four new slots from the Price History tab (exact date match only)
-PH=json.loads(json.load(open("/tmp/claude-tool-results/7ddd4d93-c2ed-5d38-9ccf-b47692cac23f/toolu_0189guziUADYbgt9mfNT1zF6-a7f83da3.json"))[0]["text"])["values"]
+PH=json.loads(json.load(open("/tmp/claude-tool-results/7ddd4d93-c2ed-5d38-9ccf-b47692cac23f/toolu_01GbrjLcZ59tv9gduwh1HYJc-5d2fe2b3.json"))[0]["text"])["values"]
 _cur=None;_blk={}
 for r in PH:
     if r and str(r[0]).startswith("==="): _cur=r[0].split()[1]; _blk[_cur]={}; continue
     if _cur and len(r)>=3 and r[1]: _blk[_cur][r[1]]=float(r[2])
 for _s in ("NVDA","GLD","TLT","FXI"):
-    if all(p is None for p in px[_s]) and all(d in _blk[_s] for d in dates):
-        px[_s]=[_blk[_s][d] for d in dates]
+    px[_s]=[(px[_s][i] if px[_s][i] is not None else _blk[_s].get(d)) for i,d in enumerate(dates)]
 def zone(ir):
     if ir is None: return None
     return 1 if ir>=67 else 2 if ir>=34 else 3 if ir>0 else 4 if ir>-34 else 5 if ir>-67 else 6
-# latest sheet values (IR Readings, 2026-12-18): mean65, 1SD(90)
-R={"QQEW":(152.22,15.12),"QTEC":(294.3,45.3),"QQXT":(99.47,8.4),"SPY":(748.93,52.06),"XLK":(177.52,23.8),"XLF":(55.77,4.71),"XLV":(178.34,15.05),"XLE":(63.66,6.95),"XLI":(167.22,14.95),"XLY":(115.16,10.29),"XLP":(87.71,6.53),"XLU":(42.35,2.94),"XLB":(50.75,5.29),"XLRE":(42.89,3.41),"XLC":(108.43,11.31),"IBIT":(40.46,12.86)}
+# latest sheet values (IR Readings, 2026-12-21): mean65, 1SD(90)
+R={"QQEW":(152.14,14.35),"QTEC":(293.93,40.87),"QQXT":(99.54,8.4),"SPY":(748.39,52.03),"XLK":(177.21,22.88),"XLF":(55.75,4.43),"XLV":(178.48,15.07),"XLE":(63.59,6.95),"XLI":(167.12,14.94),"XLY":(115.3,11.45),"XLP":(87.79,6.97),"XLU":(42.37,2.95),"XLB":(50.72,5.54),"XLRE":(42.91,3.62),"XLC":(108.45,11.31),"IBIT":(40.19,12.77),"NVDA":(187.01,43.65),"GLD":(362.79,45.04),"TLT":(80.31,4.39),"FXI":(32.9,3.1)}
 MEMBER_OF={'NVDA':['SPY','XLK','QQEW','QTEC']}
 issues=[];latest={}
 for n,(sym,typ,short,full,desc,comp,spon,why) in enumerate(ISSUES,1):
