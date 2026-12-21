@@ -80,3 +80,4 @@ table.rank{}
 
 .histobox{background:#0d1829;border:1px solid #1a2d44;overflow:hidden}
 #histo-tip{position:fixed;background:#0d1829;border:1px solid #3090d8;color:#ddeeff;font-family:'Courier New',monospace;font-size:11px;padding:5px 9px;border-radius:2px;box-shadow:0 2px 12px rgba(0,0,0,.6);white-space:nowrap;z-index:999;pointer-events:none;display:none}
+.hblock .statrow{margin:14px 0 4px}
