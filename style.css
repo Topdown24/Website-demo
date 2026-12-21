@@ -1,5 +1,5 @@
 :root{--bg:#0e1420;--panel:#161e2e;--line:#2a3550;--text:#e6ebf5;--dim:#8d9ab5;--accent:#6fb1ff;
---z1:#1f9d57;--z2:#6bb54a;--z3:#c3c94a;--z4:#e5b83c;--z5:#e8803c;--z6:#d94a4a}
+--z1:#00cc55;--z2:#88cc44;--z3:#7a9aaa;--z4:#aa9a7a;--z5:#ddcc00;--z6:#e83535}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
@@ -69,7 +69,7 @@ table.rank th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 table.rank{}
 .rulernote{max-width:700px;margin:0 auto;color:#6f7c97;font-size:.76rem;text-align:center}
 .rulernote p{margin:4px 0}
-.hblock svg{display:block;max-width:760px;margin:14px auto 0}
+.hblock>svg{display:block;max-width:760px;margin:14px auto 0}
 .sponsornav{display:flex;gap:16px;justify-content:flex-end;margin:0 0 6px}
 .sponsordesc{max-width:760px;margin:0 auto 4px}
 .sponsordesc.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -77,3 +77,6 @@ table.rank{}
 .morebtn{background:none;border:none;color:var(--accent);cursor:pointer;font-size:.9rem}
 .sprow{padding:3px 0;border-bottom:1px solid #1d2740}.sprow span{color:var(--dim)}
 .hblock h2.title,.panel h2.title{margin:4px 0 10px;font-size:1.2rem}
+
+.histobox{background:#0d1829;border:1px solid #1a2d44;overflow:hidden}
+#histo-tip{position:fixed;background:#0d1829;border:1px solid #3090d8;color:#ddeeff;font-family:'Courier New',monospace;font-size:11px;padding:5px 9px;border-radius:2px;box-shadow:0 2px 12px rgba(0,0,0,.6);white-space:nowrap;z-index:999;pointer-events:none;display:none}

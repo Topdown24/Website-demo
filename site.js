@@ -43,18 +43,65 @@ function buildRanking(host,scope,cur,withButtons){
   host.appendChild(t);
 }
 
+/* Histogram per Histogram_Specification_IR_Framework: 920-wide SVG, 6 zones x 4 slots, stacked 3-char symbols, bell curve, OOB panels. */
+var ZCL=['#00cc55','#88cc44','#7a9aaa','#aa9a7a','#ddcc00','#e83535'];
+function slotInfo(ir){
+  if(ir>=91)return{z:0,s:0};if(ir>=83)return{z:0,s:1};if(ir>=75)return{z:0,s:2};if(ir>=67)return{z:0,s:3};
+  if(ir>=59)return{z:1,s:0};if(ir>=52)return{z:1,s:1};if(ir>=43)return{z:1,s:2};if(ir>=34)return{z:1,s:3};
+  if(ir>=26)return{z:2,s:0};if(ir>=18)return{z:2,s:1};if(ir>=9)return{z:2,s:2};if(ir>=1)return{z:2,s:3};
+  if(ir>=-8)return{z:3,s:0};if(ir>=-17)return{z:3,s:1};if(ir>=-25)return{z:3,s:2};if(ir>=-33)return{z:3,s:3};
+  if(ir>=-42)return{z:4,s:0};if(ir>=-51)return{z:4,s:1};if(ir>=-58)return{z:4,s:2};if(ir>=-66)return{z:4,s:3};
+  if(ir>=-74)return{z:5,s:0};if(ir>=-82)return{z:5,s:1};if(ir>=-90)return{z:5,s:2};return{z:5,s:3};
+}
+function tipDiv(){var t=document.getElementById('histo-tip');if(!t){t=el('div');t.id='histo-tip';document.body.appendChild(t)}return t}
+function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function buildHistogram(host,scope,cur,view){
   host.innerHTML='';
-  var g=el('div','hist'),cols=[[],[],[],[],[],[]],wait=[];
-  scope.forEach(function(i){var L=D.latest.issues[i.symbol],ir=view==='90'?L.ir90:L.ir10,z=view==='90'?L.zone90:L.zone10;
-    if(ir===null)wait.push(i.symbol);else cols[z-1].push({s:i.symbol,ir:ir})});
-  cols.forEach(function(c,k){
-    var col=el('div','hcol'),h=el('div','hh z'+(k+1),'Zone '+(k+1));h.appendChild(el('small','',ZR[k]));col.appendChild(h);
-    var b=el('div','hb');c.sort(function(a,b){return b.ir-a.ir});
-    c.forEach(function(x){b.appendChild(link(x.s,'chip'+(x.s===cur?' cur':'')))});
-    col.appendChild(b);g.appendChild(col)});
-  host.appendChild(g);
-  if(wait.length){var p=el('div','pending','Building history: ');wait.forEach(function(s,n){if(n)p.appendChild(document.createTextNode(', '));p.appendChild(link(s))});host.appendChild(p)}
+  var W=920,OW=28,BX=28,BW=864,ZW=144,SP=36,SH=13,BY=205,i,z;
+  var slots=[],oobL=[],oobR=[],wait=[];for(i=0;i<24;i++)slots.push([]);
+  scope.forEach(function(it){var L=D.latest.issues[it.symbol],ir=view==='90'?L.ir90:L.ir10;
+    if(ir===null||ir===undefined){wait.push(it.symbol);return}
+    var o={sym:it.symbol,name:it.short,ir:ir};
+    if(ir>=99){o.z=1;oobL.push(o)}else if(ir<=-99){o.z=6;oobR.push(o)}
+    else{var si=slotInfo(ir);o.z=si.z+1;slots[si.z*4+si.s].push(o)}});
+  var mx=Math.max(1,oobL.length,oobR.length);slots.forEach(function(x){mx=Math.max(mx,x.length)});
+  if(mx*SH+20>BY)BY=mx*SH+20;
+  var H=BY+63,s='';
+  s+='<defs><filter id="softglow"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    +'<filter id="glow"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+  s+='<rect x="0" y="0" width="'+OW+'" height="'+BY+'" fill="'+ZCL[0]+'" fill-opacity=".07"/><rect x="'+(W-OW)+'" y="0" width="'+OW+'" height="'+BY+'" fill="'+ZCL[5]+'" fill-opacity=".07"/>';
+  for(z=0;z<6;z++)s+='<rect x="'+(BX+z*ZW)+'" y="0" width="'+ZW+'" height="'+BY+'" fill="'+ZCL[z]+'" fill-opacity=".07"/>';
+  s+='<line x1="'+BX+'" x2="'+BX+'" y1="0" y2="'+BY+'" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/><line x1="'+(BX+BW)+'" x2="'+(BX+BW)+'" y1="0" y2="'+BY+'" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>';
+  for(z=1;z<6;z++)s+='<line x1="'+(BX+z*ZW)+'" x2="'+(BX+z*ZW)+'" y1="0" y2="'+BY+'" stroke="rgba(255,255,255,.22)" stroke-width="1"/>';
+  for(i=1;i<24;i++)if(i%4)s+='<line x1="'+(BX+i*SP)+'" x2="'+(BX+i*SP)+'" y1="8" y2="'+BY+'" stroke="rgba(255,255,255,.055)" stroke-width=".5" stroke-dasharray="3,6"/>';
+  s+='<line x1="0" x2="'+W+'" y1="'+BY+'" y2="'+BY+'" stroke="rgba(255,255,255,.35)" stroke-width="1"/>';
+  var BCX=BX+BW/2,d='',px;
+  for(px=BX;px<=BX+BW;px+=2){var dx=px-BCX,yy=BY-(168*Math.exp(-dx*dx/(2*ZW*ZW))+16);d+=(px===BX?'M':'L')+px+' '+yy.toFixed(1)+' '}
+  s+='<path d="'+d+'" fill="none" stroke="rgba(120,185,255,.14)" stroke-width="8"/>';
+  s+='<path d="'+d+'" fill="none" stroke="rgba(155,210,255,.72)" stroke-width="1.6" stroke-dasharray="8,4" filter="url(#softglow)"/>';
+  s+='<path d="'+d+'" fill="none" stroke="rgba(205,235,255,.38)" stroke-width=".8" stroke-dasharray="8,4"/>';
+  function sym(o,x,y){var c=o.sym===cur?'#ffffff':ZCL[o.z-1];
+    return '<a href="'+o.sym+'.html"><text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="\'Courier New\',monospace" font-size="9" font-weight="bold" fill="'+c+'" filter="url(#softglow)" style="cursor:pointer" data-tip="'+esc(o.sym+' \u2014 '+o.name+'  |  '+view+'-IR: '+fmt(o.ir)+'  |  Zone '+o.z)+'">'+esc(o.sym.slice(0,3))+'</text></a>'}
+  function stack(list,x){list.sort(function(a,b){return a.sym<b.sym?-1:1});var n=list.length,out='';
+    list.forEach(function(o,k){out+=sym(o,x,BY-(n-1-k)*SH-3)});return out}
+  for(i=0;i<24;i++)s+=stack(slots[i],BX+(i+0.5)*SP);
+  s+=stack(oobL,OW/2);s+=stack(oobR,W-OW/2);
+  var rg=['+99 to +67','+66 to +34','+33 to +1','0 to \u221233','\u221234 to \u221266','\u221267 to \u221299'];
+  for(z=0;z<6;z++){var cx=BX+z*ZW+ZW/2;
+    s+='<text x="'+cx+'" y="'+(BY+18)+'" text-anchor="middle" font-family="\'Courier New\',monospace" font-size="8.5" fill="rgba(255,255,255,.48)">'+rg[z]+'</text>';
+    s+='<text x="'+cx+'" y="'+(BY+31)+'" text-anchor="middle" font-family="\'Trebuchet MS\',sans-serif" font-size="10.5" font-weight="bold" fill="'+ZCL[z]+'">Zone '+(z+1)+'</text>'}
+  [[OW/2,'Weak',oobL.length,'\u2265+99',ZCL[0]],[W-OW/2,'Str',oobR.length,'\u2264\u221299',ZCL[5]]].forEach(function(o){
+    s+='<g font-family="\'Courier New\',monospace" font-size="7.5" text-anchor="middle" fill="'+o[4]+'"><text x="'+o[0]+'" y="'+(BY+18)+'">OOB</text><text x="'+o[0]+'" y="'+(BY+28)+'">'+o[1]+'</text><text x="'+o[0]+'" y="'+(BY+38)+'">['+o[2]+']</text><text x="'+o[0]+'" y="'+(BY+48)+'">'+o[3]+'</text></g>'});
+  s+='<text x="'+(BX+4)+'" y="'+(H-5)+'" font-family="\'Trebuchet MS\',sans-serif" font-size="7.5" fill="rgba(0,212,160,.4)">\u2190 Weak / Oversold</text>';
+  s+='<text x="'+(BX+BW-4)+'" y="'+(H-5)+'" text-anchor="end" font-family="\'Trebuchet MS\',sans-serif" font-size="7.5" fill="rgba(232,53,53,.4)">Overbought / Strong \u2192</text>';
+  var box=el('div','histobox');
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block" role="img" aria-label="Implied Risk histogram">'+s+'</svg>';
+  host.appendChild(box);
+  var tip=tipDiv();
+  box.addEventListener('mousemove',function(e){var t=e.target.getAttribute&&e.target.getAttribute('data-tip');if(!t){tip.style.display='none';return}
+    tip.textContent=t;tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'});
+  box.addEventListener('mouseleave',function(){tip.style.display='none'});
+  if(wait.length){var p=el('div','pending','Building history: ');wait.forEach(function(x,n){if(n)p.appendChild(document.createTextNode(', '));p.appendChild(link(x))});host.appendChild(p)}
 }
 
 function strip(host,cur){host.innerHTML='';D.issues.forEach(function(i){host.appendChild(link(i.symbol,i.symbol===cur?'cur':''))})}
@@ -80,7 +127,7 @@ var NS='http://www.w3.org/2000/svg';
 function sv(t,at,p){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);if(p)p.appendChild(e);return e}
 function stx(p,x,y,txt,at){var e=sv('text',at||{},p);e.setAttribute('x',x);e.setAttribute('y',y);e.textContent=txt;return e}
 function zoneOf(ir){return ir===null||ir===undefined?null:ir>=67?1:ir>=34?2:ir>0?3:ir>-34?4:ir>-67?5:6}
-var ZC=['#1f9d57','#6bb54a','#c3c94a','#e5b83c','#e8803c','#d94a4a'];
+var ZC=['#00cc55','#88cc44','#7a9aaa','#aa9a7a','#ddcc00','#e83535'];
 function zoneChart(host,sym){
   if(!hasData(D.hist.ir90[sym])){return nodata(host,'Building history. Zone readings begin once implied volatility entries start.')}
   var H=D.hist,n=30,d=H.dates.slice(-n),a=H.ir90[sym].slice(-n),b=H.ir10[sym].slice(-n);
