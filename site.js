@@ -122,26 +122,27 @@ function panel(title,cls){var p=el('div','panel '+(cls||''));if(title)p.appendCh
 
 function ruler(host,Lt,sym){
   var m=Lt.mean65,sd=Lt.sd90,ir=Lt.ir90;if(m===null||sd===null)return false;
-  var W=700,Ht=150,L=30,PW=W-2*L,y0=40,bh=30;
+  var W=700,Ht=112,L=30,PW=W-2*L,y0=36;
   function X(v){return L+PW*(100-v)/200}
   function P(v){return m-0.03*v*sd}
   var svg=sv('svg',{viewBox:'0 0 '+W+' '+Ht,width:'100%',role:'img','aria-label':'Ruler showing where '+sym+' sits among the six zones'});
-  var edges=[100,67,34,0,-34,-67,-100];
-  for(var z=0;z<6;z++){sv('rect',{x:X(edges[z]),y:y0,width:X(edges[z+1])-X(edges[z]),height:bh,fill:ZC[z],stroke:'#0e1420','stroke-width':1},svg);
-    stx(svg,(X(edges[z])+X(edges[z+1]))/2,y0+bh/2+4,'Zone '+(z+1),{'text-anchor':'middle','font-size':'12','font-weight':'700',fill:'#0b0f18'})}
-  edges.forEach(function(v,i){var x=X(v);sv('line',{x1:x,x2:x,y1:y0+bh,y2:y0+bh+6,stroke:'#8d9ab5'},svg);
-    stx(svg,x,y0+bh+20,(v>0?'+':'')+v,{'text-anchor':'middle','font-size':'12',fill:'#e6ebf5'});
-    stx(svg,x,y0+bh+38,usd(P(v)),{'text-anchor':'middle','font-size':'12',fill:'#8d9ab5'})});
-  stx(svg,X(0),y0+bh+54,'65-day mean',{'text-anchor':'middle','font-size':'11',fill:'#8d9ab5'});
-  stx(svg,L,y0+bh+54,'low end of range',{'text-anchor':'start','font-size':'11',fill:'#8d9ab5'});
-  stx(svg,W-L,y0+bh+54,'high end of range',{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'});
+  var edges=[100,67,34,0,-34,-67,-100],dim='#8d9ab5';
+  for(var z=0;z<6;z++){
+    sv('line',{x1:X(edges[z]),x2:X(edges[z+1]),y1:y0,y2:y0,stroke:ZC[z],'stroke-width':3},svg);
+    stx(svg,(X(edges[z])+X(edges[z+1]))/2,y0+15,'Zone '+(z+1),{'text-anchor':'middle','font-size':'10',fill:dim})}
+  edges.forEach(function(v){var x=X(v);sv('line',{x1:x,x2:x,y1:y0-3,y2:y0+3,stroke:dim,'stroke-width':1},svg);
+    stx(svg,x,y0+29,(v>0?'+':'')+v,{'text-anchor':'middle','font-size':'10',fill:dim});
+    stx(svg,x,y0+41,usd(P(v)),{'text-anchor':'middle','font-size':'10',fill:dim})});
+  stx(svg,X(0),y0+54,'65-day mean',{'text-anchor':'middle','font-size':'9',fill:dim});
+  stx(svg,L,y0+54,'low end of range',{'text-anchor':'start','font-size':'9',fill:dim});
+  stx(svg,W-L,y0+54,'high end of range',{'text-anchor':'end','font-size':'9',fill:dim});
   if(ir!==null&&ir!==undefined){var mx=X(Math.max(-100,Math.min(100,ir)));
-    sv('polygon',{points:(mx-7)+','+(y0-12)+' '+(mx+7)+','+(y0-12)+' '+mx+','+(y0-1),fill:'#fff'},svg);
-    stx(svg,Math.min(Math.max(mx,90),W-90),y0-18,sym+' '+fmt(ir)+' \u00b7 '+usd(Lt.price),{'text-anchor':'middle','font-size':'13','font-weight':'700',fill:'#fff'})}
+    sv('polygon',{points:(mx-6)+','+(y0-11)+' '+(mx+6)+','+(y0-11)+' '+mx+','+(y0-3),fill:'#fff'},svg);
+    stx(svg,Math.min(Math.max(mx,90),W-90),y0-16,sym+' '+fmt(ir)+' \u00b7 '+usd(Lt.price),{'text-anchor':'middle','font-size':'13','font-weight':'700',fill:'#fff'})}
   host.appendChild(svg);
   var c=el('div','rulernote');
-  c.appendChild(el('p','','Read the ruler left to right: a positive IR means the price is below its 65-day mean, a negative IR means it is above. The numbers under each tick are the prices where each zone begins.'));
-  c.appendChild(el('p','','Implied volatility of '+(Lt.iv===null?'\u2014':Lt.iv+'%')+' sets the width. It converts to a 90-day standard deviation of '+usd(sd)+', and three of them either side of the mean ('+usd(m)+') make the Expected 90-Day Trading Range of '+usd(Lt.range_low)+' to '+usd(Lt.range_high)+'.'));
+  c.appendChild(el('p','','Read left to right: a positive IR means the price is below its 65-day mean, a negative IR means it is above. The prices under each tick are where each zone begins.'));
+  c.appendChild(el('p','','Implied volatility of '+(Lt.iv===null?'\u2014':Lt.iv+'%')+' converts to a 90-day standard deviation of '+usd(sd)+'. Three of them either side of the mean ('+usd(m)+') make the Expected 90-Day Trading Range, '+usd(Lt.range_low)+' to '+usd(Lt.range_high)+'.'));
   host.appendChild(c);return true;
 }
 function irLine(Lt){
