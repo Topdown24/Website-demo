@@ -129,21 +129,30 @@ function stx(p,x,y,txt,at){var e=sv('text',at||{},p);e.setAttribute('x',x);e.set
 function zoneOf(ir){return ir===null||ir===undefined?null:ir>=67?1:ir>=34?2:ir>0?3:ir>-34?4:ir>-67?5:6}
 var ZC=['#00cc55','#88cc44','#7a9aaa','#aa9a7a','#ddcc00','#e83535'];
 function zoneChart(host,sym){
-  if(!hasData(D.hist.ir90[sym])){return nodata(host,'Building history. Zone readings begin once implied volatility entries start.')}
-  var H=D.hist,n=30,d=H.dates.slice(-n),a=H.ir90[sym].slice(-n),b=H.ir10[sym].slice(-n);
-  var W=600,Ht=230,L=52,R=10,T=10,B=28,pw=W-L-R,ph=Ht-T-B,slot=pw/n;
-  var svg=sv('svg',{viewBox:'0 0 '+W+' '+Ht,width:'100%',role:'img','aria-label':'30-day zone chart for '+sym});
-  for(var z=1;z<=6;z++){var y=T+ph*(z-1)/6+ph/12;stx(svg,L-6,y+4,'Zone '+z,{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'});sv('line',{x1:L,x2:W-R,y1:T+ph*z/6,y2:T+ph*z/6,stroke:'#22304d','stroke-width':1},svg)}
-  function yz(z){return T+ph*(z-0.5)/6}
-  a.forEach(function(v,i){var z=zoneOf(v);if(!z)return;var top=T+ph*(z-1)/6+2;
-    var r=sv('rect',{x:L+i*slot+1,y:top,width:Math.max(slot-2,1),height:ph/6-4,fill:ZC[z-1],opacity:.85},svg);
+  if(!hasData(D.hist.ir90[sym])){return nodata(host,'Building history. IR readings begin once implied volatility entries start.')}
+  var H=D.hist,d=H.dates,a=H.ir90[sym],b=H.ir10[sym],n=d.length;
+  var W=600,Ht=230,L=52,R=34,T=10,B=28,pw=W-L-R,ph=Ht-T-B,slot=pw/n;
+  var svg=sv('svg',{viewBox:'0 0 '+W+' '+Ht,width:'100%',role:'img','aria-label':'Implied Risk history for '+sym});
+  // vertical axis is the IR scale: +100 at the bottom (Zone 1), -100 at the top (Zone 6)
+  function yi(ir){ir=Math.max(-100,Math.min(100,ir));return T+ph*(ir+100)/200}
+  var edges=[-100,-200/3,-100/3,0,100/3,200/3,100];
+  for(var k=0;k<6;k++){ // k=0 is the top band = Zone 6
+    var z=6-k,y0=yi(edges[k]),y1=yi(edges[k+1]);
+    sv('rect',{x:L,y:y0,width:pw,height:y1-y0,fill:ZC[z-1],'fill-opacity':.07},svg);
+    stx(svg,L-6,(y0+y1)/2+4,'Zone '+z,{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'});
+    if(k>0)sv('line',{x1:L,x2:W-R,y1:y0,y2:y0,stroke:'#22304d','stroke-width':1},svg)}
+  [[-200/3,'\u221267'],[-100/3,'\u221234'],[100/3,'+34'],[200/3,'+67']].forEach(function(t){stx(svg,W-R+4,yi(t[0])+3,t[1],{'font-size':'9',fill:'#5f6d8a'})});
+  var y0=yi(0);
+  sv('line',{x1:L,x2:W-R,y1:y0,y2:y0,stroke:'#7d8bab','stroke-width':1.2},svg);stx(svg,W-R+4,y0+3,'0',{'font-size':'9',fill:'#8d9ab5'});
+  a.forEach(function(v,i){if(v===null||v===undefined)return;var z=zoneOf(v),yv=yi(v),top=Math.min(y0,yv),h=Math.max(Math.abs(yv-y0),1);
+    var r=sv('rect',{x:L+i*slot+0.5,y:top,width:Math.max(slot-1,1),height:h,fill:ZC[z-1],opacity:.9},svg);
     var t=sv('title',{},r);t.textContent=md(d[i])+': 90-day IR '+fmt(v)+', Zone '+z});
-  var pts=[];b.forEach(function(v,i){var z=zoneOf(v);if(z)pts.push([L+i*slot+slot/2,yz(z)])});
-  if(pts.length)sv('polyline',{points:pts.map(function(p){return p.join(',')}).join(' '),fill:'none',stroke:'#fff','stroke-width':2},svg);
-  pts.forEach(function(p){sv('circle',{cx:p[0],cy:p[1],r:2.5,fill:'#fff'},svg)});
+  var pts=[];b.forEach(function(v,i){if(v!==null&&v!==undefined)pts.push([L+i*slot+slot/2,yi(v),i,v])});
+  if(pts.length>1)sv('polyline',{points:pts.map(function(p){return p[0]+','+p[1]}).join(' '),fill:'none',stroke:'#fff','stroke-width':1.6},svg);
+  pts.forEach(function(p,j){var c=sv('circle',{cx:p[0],cy:p[1],r:j===pts.length-1||pts.length===1?3:1.6,fill:'#fff'},svg);var t=sv('title',{},c);t.textContent=md(d[p[2]])+': 10-day IR '+fmt(p[3])+', Zone '+zoneOf(p[3])});
   stx(svg,L,Ht-8,md(d[0]),{'font-size':'11',fill:'#8d9ab5'});stx(svg,W-R,Ht-8,md(d[d.length-1]),{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'});
   host.appendChild(svg);
-  var lg=el('div','legend');lg.appendChild(el('span','','Bars: 90-day zone'));lg.appendChild(el('span','','Line: 10-day zone'));host.appendChild(lg);
+  var lg=el('div','legend');lg.appendChild(el('span','','Bars: 90-day IR'));lg.appendChild(el('span','','Line: 10-day IR'));host.appendChild(lg);
 }
 function hasData(arr){return arr&&arr.some(function(v){return v!==null&&v!==undefined})}
 function nodata(host,msg){host.appendChild(el('div','building',msg))}
@@ -203,7 +212,7 @@ function nonRanking(host,me,Lt,sym){
   var sp=statsComment(me,Lt,sym,true,true);sp.className+=' wide';host.appendChild(sp);
   var g=el('div','chartgrid');
   var charts=isIssue?[['Implied Risk history',irChart],['Price \u2014 last 90 days',priceChart],['Implied volatility',ivChart]]
-                    :[['Zone history \u2014 last 30 days',zoneChart],['Price \u2014 last 90 days',priceChart]];
+                    :[['Implied Risk \u2014 last 90 days',zoneChart],['Price \u2014 last 90 days',priceChart]];
   charts.forEach(function(c){var p=panel(c[0]);c[1](p,sym);g.appendChild(p)});
   host.appendChild(g);
   var bt=el('div','bottomnav');
@@ -274,7 +283,7 @@ function pagebody(sym){
   var sp=panel(null);
   var cm=el('div','cbox');cm.appendChild(el('div','cdate',md(D.latest.as_of)));cm.appendChild(el('div','ctext','Daily comment to come.'));sp.appendChild(cm);
   right.appendChild(sp);
-  var zp=panel('Zone history \u2014 last 30 days');zoneChart(zp,sym);right.appendChild(zp);
+  var zp=panel('Implied Risk \u2014 last 90 days');zoneChart(zp,sym);right.appendChild(zp);
   var pp=panel('Price \u2014 last 90 days');priceChart(pp,sym);right.appendChild(pp);
   wrap.appendChild(right);host.appendChild(wrap);
 }
