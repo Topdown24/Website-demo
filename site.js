@@ -1,6 +1,6 @@
 /* Shared code: ranking, histogram, page shell. No outside libraries or links. */
 (function(){
-var VIEW='90', SORT={key:'ir',dir:-1}, D={};
+var VIEW='90', SORT={key:'ir',dir:1}, D={};
 var ZR=['IR 67 and above','IR 34 to 66','IR 1 to 33','IR 0 to -33','IR -34 to -66','IR -67 and below'];
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function get(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}
@@ -20,12 +20,12 @@ function buildRanking(host,scope,cur,withButtons){
   host.innerHTML='';
   if(withButtons){
     var b=el('div','btns');
-    ['90','10'].forEach(function(v){var x=el('button',VIEW===v?'on':'',v+'-Day');x.onclick=function(){VIEW=v;SORT={key:'ir',dir:-1};refresh()};b.appendChild(x)});
+    ['90','10'].forEach(function(v){var x=el('button',VIEW===v?'on':'',v+'-Day');x.onclick=function(){VIEW=v;SORT={key:'ir',dir:1};refresh()};b.appendChild(x)});
     host.appendChild(b);
   }
   var t=el('table','rank'),hr=el('tr');
   var cols=[['sym','Symbol'],['name','Name'],['ir','IR','n'],['zone','Zone','n'],['m3','3Mo ('+md(D.latest.three_month_date)+')','n']];
-  cols.forEach(function(c){var th=el('th',c[2]||'',c[1]);th.onclick=function(){SORT=(SORT.key===c[0])?{key:c[0],dir:-SORT.dir}:{key:c[0],dir:(c[0]==='sym'||c[0]==='name')?1:-1};refresh()};hr.appendChild(th)});
+  cols.forEach(function(c){var th=el('th',c[2]||'',c[1]);th.onclick=function(){SORT=(SORT.key===c[0])?{key:c[0],dir:-SORT.dir}:{key:c[0],dir:(c[0]==='zone')?-1:1};refresh()};hr.appendChild(th)});
   var cg=el('colgroup');['82px','','52px','58px','92px'].forEach(function(w){var c=el('col');if(w)c.style.width=w;cg.appendChild(c)});t.appendChild(cg);t.appendChild(hr);
   var rows=scope.map(function(i){return {i:i,r:rd(i.symbol)}});
   function val(x){var k=SORT.key;return k==='sym'?x.i.symbol:k==='name'?x.i.short:k==='ir'?x.r.ir:k==='zone'?x.r.z:x.r.m3}
