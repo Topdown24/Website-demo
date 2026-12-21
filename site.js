@@ -120,22 +120,27 @@ function irChart(host,sym){var H=D.hist;if(!hasData(H.ir90[sym])&&!hasData(H.ir1
 function usd(n){return n===null||n===undefined?'\u2014':'$'+Number(n).toFixed(2)}
 function panel(title,cls){var p=el('div','panel '+(cls||''));if(title)p.appendChild(el('h3','',title));return p}
 
-function statsComment(me,Lt,sym,opt){
-  var sp=panel(null),sr=el('div','statrow');
-  [['Close',usd(Lt.price)],['Implied Volatility',Lt.iv===null?'\u2014':Lt.iv+'%']].forEach(function(x){var b=el('div','stat');b.appendChild(el('div','sl',x[0]));b.appendChild(el('div','sv',x[1]));sr.appendChild(b)});
-  sp.appendChild(sr);
+function irLine(Lt){
+  var d=el('div','irline');
+  [['90-Day Implied Risk',Lt.ir90,Lt.zone90],['10-Day Implied Risk',Lt.ir10,Lt.zone10]].forEach(function(x){
+    var b=el('div','iritem');b.appendChild(el('span','irl',x[0]+': '));b.appendChild(el('span','irv',x[1]===null?'\u2014':fmt(x[1])));
+    if(x[2])b.appendChild(zbadge(x[2]));d.appendChild(b)});
+  return d;
+}
+function statRow(Lt){var sr=el('div','statrow');
+  [['Close',usd(Lt.price)],['Implied Volatility',Lt.iv===null?'\u2014':Lt.iv+'%']].forEach(function(x){var b=el('div','stat');b.appendChild(el('div','sl',x[0]));b.appendChild(el('div','sv',x[1]));sr.appendChild(b)});return sr}
+function statsComment(me,Lt,sym,opt,noStats){
+  var sp=panel(null);
+  if(!noStats)sp.appendChild(statRow(Lt));
   var cm=el('div','cbox');cm.appendChild(el('div','cdate',md(D.latest.as_of)));cm.appendChild(el('div','ctext','Daily comment to come.'));sp.appendChild(cm);
   if(opt){var oc=el('div','cbox ocbox');oc.appendChild(el('div','cdate','Weekly option comment'));oc.appendChild(el('div','ctext','Weekly option comment to come.'));sp.appendChild(oc)}
   return sp;
 }
 function nonRanking(host,me,Lt,sym){
-  var st=el('div','strip');st.id='strip';host.appendChild(st);strip(st,sym);
   var isIssue=me.type==='Issue';
-  if(isIssue){
-    var mo=el('div','memberof');mo.appendChild(el('strong','','Member of (among our 20): '));
-    me.member_of.forEach(function(c,n){if(n)mo.appendChild(document.createTextNode(', '));mo.appendChild(link(c))});
-    host.appendChild(mo);
-  } else {
+  host.appendChild(irLine(Lt));
+  host.appendChild(statRow(Lt));
+  if(!isIssue){
     var hb=panel(null,'hblock');
     hb.appendChild(el('h2','title',me.full+' ('+sym+') \u2014 90-Day Implied Risk Histogram'));
     hb.appendChild(el('p','sub','With no member securities there is no rotation ranking for this issue, so its histogram shows only itself.'));
@@ -145,12 +150,17 @@ function nonRanking(host,me,Lt,sym){
     var h=el('div');h.id='histogram';hb.appendChild(h);host.appendChild(hb);
     buildHistogram(h,[me],sym,'90');
   }
-  var sp=statsComment(me,Lt,sym,true);sp.className+=' wide';host.appendChild(sp);
+  var sp=statsComment(me,Lt,sym,true,true);sp.className+=' wide';host.appendChild(sp);
   var g=el('div','chartgrid');
   var charts=isIssue?[['Implied Risk history',irChart],['Price \u2014 last 90 days',priceChart],['Implied volatility',ivChart]]
                     :[['Zone history \u2014 last 30 days',zoneChart],['Price \u2014 last 90 days',priceChart]];
   charts.forEach(function(c){var p=panel(c[0]);c[1](p,sym);g.appendChild(p)});
   host.appendChild(g);
+  var bt=el('div','bottomnav');
+  if(isIssue){var mo=el('div','memberof');mo.appendChild(el('strong','','Member of (among our 20): '));
+    me.member_of.forEach(function(c,n){if(n)mo.appendChild(document.createTextNode(', '));mo.appendChild(link(c))});bt.appendChild(mo)}
+  var st=el('div','strip');st.id='strip';bt.appendChild(st);strip(st,sym);
+  host.appendChild(bt);
 }
 
 function pagebody(sym){
@@ -168,6 +178,7 @@ function pagebody(sym){
   if(!side&&me.why_no_members){var n=el('div','note');n.appendChild(el('strong','','Why no members? '));n.appendChild(document.createTextNode(me.why_no_members+'. With no member securities there is no rotation ranking for this issue.'));head.appendChild(n)}
   host.appendChild(head);
   if(!side){nonRanking(host,me,Lt,sym);return}
+  host.appendChild(irLine(Lt));
   /* histogram block, full width */
   var hb=panel(null,'hblock');
   hb.appendChild(el('h2','title',me.full+' ('+sym+') \u2014 90-Day Implied Risk Histogram'));
