@@ -75,8 +75,45 @@ function refresh(){
   var st=document.getElementById('strip');if(st)strip(st,sym);
 }
 
+var NS='http://www.w3.org/2000/svg';
+function sv(t,at,p){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);if(p)p.appendChild(e);return e}
+function stx(p,x,y,txt,at){var e=sv('text',at||{},p);e.setAttribute('x',x);e.setAttribute('y',y);e.textContent=txt;return e}
+function zoneOf(ir){return ir===null||ir===undefined?null:ir>=67?1:ir>=34?2:ir>0?3:ir>-34?4:ir>-67?5:6}
+var ZC=['#1f9d57','#6bb54a','#c3c94a','#e5b83c','#e8803c','#d94a4a'];
+function zoneChart(host,sym){
+  var H=D.hist,n=30,d=H.dates.slice(-n),a=H.ir90[sym].slice(-n),b=H.ir10[sym].slice(-n);
+  var W=600,Ht=230,L=52,R=10,T=10,B=28,pw=W-L-R,ph=Ht-T-B,slot=pw/n;
+  var svg=sv('svg',{viewBox:'0 0 '+W+' '+Ht,width:'100%',role:'img','aria-label':'30-day zone chart for '+sym});
+  for(var z=1;z<=6;z++){var y=T+ph*(z-1)/6+ph/12;stx(svg,L-6,y+4,'Zone '+z,{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'});sv('line',{x1:L,x2:W-R,y1:T+ph*z/6,y2:T+ph*z/6,stroke:'#22304d','stroke-width':1},svg)}
+  function yz(z){return T+ph*(z-0.5)/6}
+  a.forEach(function(v,i){var z=zoneOf(v);if(!z)return;var top=T+ph*(z-1)/6+2;
+    var r=sv('rect',{x:L+i*slot+1,y:top,width:Math.max(slot-2,1),height:ph/6-4,fill:ZC[z-1],opacity:.85},svg);
+    var t=sv('title',{},r);t.textContent=md(d[i])+': 90-day IR '+fmt(v)+', Zone '+z});
+  var pts=[];b.forEach(function(v,i){var z=zoneOf(v);if(z)pts.push([L+i*slot+slot/2,yz(z)])});
+  if(pts.length)sv('polyline',{points:pts.map(function(p){return p.join(',')}).join(' '),fill:'none',stroke:'#fff','stroke-width':2},svg);
+  pts.forEach(function(p){sv('circle',{cx:p[0],cy:p[1],r:2.5,fill:'#fff'},svg)});
+  stx(svg,L,Ht-8,md(d[0]),{'font-size':'11',fill:'#8d9ab5'});stx(svg,W-R,Ht-8,md(d[d.length-1]),{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'});
+  host.appendChild(svg);
+  var lg=el('div','legend');lg.appendChild(el('span','','Bars: 90-day zone'));lg.appendChild(el('span','','Line: 10-day zone'));host.appendChild(lg);
+}
+function priceChart(host,sym){
+  var H=D.hist,d=H.dates,p=H.price[sym],W=600,Ht=230,L=52,R=10,T=10,B=28,pw=W-L-R,ph=Ht-T-B;
+  var vals=p.filter(function(v){return v!==null});if(!vals.length)return;
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+  function X(i){return L+pw*i/(p.length-1)}function Y(v){return T+ph*(1-(v-lo)/(hi-lo))}
+  var svg=sv('svg',{viewBox:'0 0 '+W+' '+Ht,width:'100%',role:'img','aria-label':'Price chart for '+sym});
+  for(var k=0;k<=4;k++){var v=lo+(hi-lo)*k/4,y=Y(v);sv('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:'#22304d','stroke-width':1},svg);stx(svg,L-6,y+4,v.toFixed(2),{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'})}
+  var pts=[];p.forEach(function(v,i){if(v!==null)pts.push(X(i)+','+Y(v))});
+  sv('polyline',{points:pts.join(' '),fill:'none',stroke:'#6fb1ff','stroke-width':2},svg);
+  var last=p.length-1;sv('circle',{cx:X(last),cy:Y(p[last]),r:3.5,fill:'#fff'},svg);
+  stx(svg,L,Ht-8,md(d[0]),{'font-size':'11',fill:'#8d9ab5'});stx(svg,W-R,Ht-8,md(d[last]),{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'});
+  host.appendChild(svg);
+}
+function usd(n){return n===null||n===undefined?'\u2014':'$'+Number(n).toFixed(2)}
+function panel(title,cls){var p=el('div','panel '+(cls||''));if(title)p.appendChild(el('h3','',title));return p}
+
 function pagebody(sym){
-  var me=D.issues.filter(function(i){return i.symbol===sym})[0];
+  var me=D.issues.filter(function(i){return i.symbol===sym})[0],Lt=D.latest.issues[sym];
   document.title=me.short+' ('+sym+')';
   var host=document.getElementById('page');host.innerHTML='';
   var side=me.has_ranking;
@@ -89,16 +126,35 @@ function pagebody(sym){
   head.appendChild(info);
   if(!side&&me.why_no_members){var n=el('div','note');n.appendChild(el('strong','','Why no members? '));n.appendChild(document.createTextNode(me.why_no_members+'. With no member securities there is no rotation ranking for this issue.'));head.appendChild(n)}
   host.appendChild(head);
-  var wrap=el('div',side?'cols':'');
-  if(side){var s=el('div','panel');s.appendChild(el('h3','', 'Rotation Ranking'));var r=el('div');r.id='ranking';s.appendChild(r);wrap.appendChild(s)}
-  var main=el('div');
-  if(!side){var st=el('div','strip');st.id='strip';main.appendChild(st)}
-  main.appendChild(el('div','note','Page layout under construction. Histogram, comment, statistics and charts will appear here.'));
-  wrap.appendChild(main);host.appendChild(wrap);
+  if(!side){
+    var st=el('div','strip');st.id='strip';host.appendChild(st);
+    host.appendChild(el('div','note','Page layout under construction. Histogram, comment, statistics and charts will appear here.'));return;
+  }
+  /* histogram block, full width */
+  var hb=panel(null,'hblock');
+  hb.appendChild(el('h2','title',me.full+' ('+sym+') \u2014 90-Day Implied Risk Histogram'));
+  hb.appendChild(el('p','sub','Each issue sits in one of six zones according to its 90-day Implied Risk. The page issue is shown in white; click any symbol to open its page.'));
+  if(Lt.range_low!==null){var rg=el('p','range');rg.appendChild(el('strong','','Expected 90-Day Trading Range: '));rg.appendChild(document.createTextNode(usd(Lt.range_low)+' \u2013 '+usd(Lt.range_high)));hb.appendChild(rg);
+    hb.appendChild(el('p','fine','The 65-day mean of '+usd(Lt.mean65)+' plus and minus three standard deviations (IR +100 to -100).'))}
+  var h=el('div');h.id='histogram';hb.appendChild(h);host.appendChild(hb);
+  buildHistogram(h,scopeFor(sym),sym,'90');
+  /* two columns */
+  var wrap=el('div','cols');
+  var left=panel(null);left.appendChild(el('h3','','Rotation Ranking'));var r=el('div');r.id='ranking';left.appendChild(r);wrap.appendChild(left);
+  var right=el('div','rightcol');
+  var sp=panel(null);
+  var sr=el('div','statrow');
+  [['Close',usd(Lt.price)],['Implied Volatility',Lt.iv===null?'\u2014':Lt.iv+'%']].forEach(function(x){var b=el('div','stat');b.appendChild(el('div','sl',x[0]));b.appendChild(el('div','sv',x[1]));sr.appendChild(b)});
+  sp.appendChild(sr);
+  var cm=el('div','cbox');cm.appendChild(el('div','cdate',md(D.latest.as_of)));cm.appendChild(el('div','ctext','Daily comment to come.'));sp.appendChild(cm);
+  right.appendChild(sp);
+  var zp=panel('Zone history \u2014 last 30 days');zoneChart(zp,sym);right.appendChild(zp);
+  var pp=panel('Price \u2014 last 90 days');priceChart(pp,sym);right.appendChild(pp);
+  wrap.appendChild(right);host.appendChild(wrap);
 }
 
-Promise.all([get('data/issues.json'),get('data/latest.json')]).then(function(a){
-  D.issues=a[0];D.latest=a[1];
+Promise.all([get('data/issues.json'),get('data/latest.json'),get('data/history.json')]).then(function(a){
+  D.issues=a[0];D.latest=a[1];D.hist=a[2];
   var sym=document.body.getAttribute('data-symbol');
   shell(sym);
   if(sym)pagebody(sym);

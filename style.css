@@ -41,3 +41,14 @@ table.rank tr.cur td{background:#26334f}
 .strip a{background:#202b42;border-radius:5px;padding:2px 8px;font-weight:600;color:var(--text)}
 .strip a.cur{background:#fff;color:#0b0f18}
 .foot{color:var(--dim);font-size:.8rem;text-align:center;margin:40px 0 20px}
+.hblock{margin-bottom:20px}
+.hblock h2.title{margin:6px 0 4px;font-size:1.25rem}
+.range{text-align:center;margin:6px 0 0;font-size:1.05rem}
+.fine{text-align:center;color:var(--dim);font-size:.8rem;margin:0 0 12px}
+.rightcol{display:flex;flex-direction:column;gap:20px}
+.rightcol h3,.cols h3{margin:0 0 8px;font-size:1.05rem}
+.statrow{display:flex;gap:30px;justify-content:center;margin-bottom:12px}
+.stat{text-align:center}.sl{color:var(--dim);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}.sv{font-size:1.5rem;font-weight:700}
+.cbox{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.cdate{color:var(--dim);font-size:.8rem}.ctext{color:var(--text)}
+.legend{display:flex;gap:16px;justify-content:center;color:var(--dim);font-size:.8rem;margin-top:4px}
