@@ -309,6 +309,7 @@ Promise.all([get('data/issues.json'),get('data/latest.json'),get('data/history.j
   shell(sym);
   if(sym)pagebody(sym);
   if(spg)sponsorPage(spg);
+  var cp=document.getElementById('commentary');if(cp&&D.comments.daily&&D.comments.daily.text){cp.innerHTML='';var cd=el('div','cdate',md(D.comments.daily.date));var ct=el('div','ctext',D.comments.daily.text);cp.appendChild(cd);cp.appendChild(ct)}
   var f=document.getElementById('asof');if(f)f.textContent='Based on the prior close ('+md(D.latest.as_of)+'); conditions can change at the open.';
   refresh();
 }).catch(function(e){document.body.appendChild(el('p','foot','Data could not be loaded.'))});
