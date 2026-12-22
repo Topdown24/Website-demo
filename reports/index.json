@@ -1,1 +1,22 @@
-[]
+[
+ {
+  "month": "2026-11",
+  "label": "November Report",
+  "file": "2026-11_Monthly_Report.pdf"
+ },
+ {
+  "month": "2026-10",
+  "label": "October Report",
+  "file": "2026-10_Monthly_Report.pdf"
+ },
+ {
+  "month": "2026-09",
+  "label": "September Report",
+  "file": "2026-09_Monthly_Report.pdf"
+ },
+ {
+  "month": "2026-08",
+  "label": "August Report",
+  "file": "2026-08_Monthly_Report.pdf"
+ }
+]

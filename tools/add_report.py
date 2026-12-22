@@ -7,7 +7,7 @@ if len(sys.argv) != 3:
     sys.exit(__doc__)
 src, month = sys.argv[1], sys.argv[2]
 try:
-    y, m = month.split("-"); label = datetime.date(int(y), int(m), 1).strftime("%B %Y")
+    y, m = month.split("-"); label = datetime.date(int(y), int(m), 1).strftime("%B") + " Report"
 except Exception:
     sys.exit("Month must look like 2026-11")
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

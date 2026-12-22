@@ -13,6 +13,6 @@ fetch('reports/index.json').then(function(r){return r.json()}).then(function(ite
   if(!items.length){var p=document.createElement('p');p.className='sub';p.textContent='No reports have been published yet.';box.appendChild(p);return}
   items.sort(function(a,b){return a.month<b.month?1:-1});
   items.forEach(function(it){var row=document.createElement('div');row.className='sprow';
-    var a=document.createElement('a');a.href='reports/'+it.file;a.textContent=it.label+' Report';row.appendChild(a);box.appendChild(row)});
+    var a=document.createElement('a');a.href='reports/'+it.file;a.textContent=it.label;row.appendChild(a);box.appendChild(row)});
 }).catch(function(){document.getElementById('list').textContent='Reports could not be loaded.'});
 </script></body></html>
