@@ -1,8 +1,9 @@
 import json,sys
-sys.path.insert(0,'/home/claude/build')
+sys.path.insert(0,__import__("os").path.dirname(__file__))
 from issues_src import ISSUES
 out=sys.argv[1]
-H=json.loads(json.load(open("/tmp/claude-tool-results/7ddd4d93-c2ed-5d38-9ccf-b47692cac23f/toolu_01W2M6uE7ftSH3JYS68tfnHM-5746ed19.json"))[0]["text"])["values"]
+IRH,PHF,RDF=sys.argv[2],sys.argv[3],sys.argv[4]  # IR History export, Price History export, IR Readings rows (json)
+H=json.loads(json.load(open(IRH))[0]["text"])["values"]
 dates=H[0][1:]
 def tbl(start):
     d={}
@@ -12,7 +13,7 @@ def tbl(start):
     return d
 ir90,ir10,px,iv=tbl(0),tbl(24),tbl(48),tbl(72)
 # fill price series for the four new slots from the Price History tab (exact date match only)
-PH=json.loads(json.load(open("/tmp/claude-tool-results/7ddd4d93-c2ed-5d38-9ccf-b47692cac23f/toolu_01GbrjLcZ59tv9gduwh1HYJc-5d2fe2b3.json"))[0]["text"])["values"]
+PH=json.loads(json.load(open(PHF))[0]["text"])["values"]
 _cur=None;_blk={}
 for r in PH:
     if r and str(r[0]).startswith("==="): _cur=r[0].split()[1]; _blk[_cur]={}; continue
@@ -22,8 +23,9 @@ for _s in ("NVDA","GLD","TLT","FXI"):
 def zone(ir):
     if ir is None: return None
     return 1 if ir>=67 else 2 if ir>=34 else 3 if ir>0 else 4 if ir>-34 else 5 if ir>-67 else 6
-# latest sheet values (IR Readings, 2026-12-21): mean65, 1SD(90)
-R={"QQEW":(152.14,14.35),"QTEC":(293.93,40.87),"QQXT":(99.54,8.4),"SPY":(748.39,52.03),"XLK":(177.21,22.88),"XLF":(55.75,4.43),"XLV":(178.48,15.07),"XLE":(63.59,6.95),"XLI":(167.12,14.94),"XLY":(115.3,11.45),"XLP":(87.79,6.97),"XLU":(42.37,2.95),"XLB":(50.72,5.54),"XLRE":(42.91,3.62),"XLC":(108.45,11.31),"IBIT":(40.19,12.77),"NVDA":(187.01,43.65),"GLD":(362.79,45.04),"TLT":(80.31,4.39),"FXI":(32.9,3.1)}
+# latest sheet values (IR Readings): mean65, 1SD(90)
+_RD=json.load(open(RDF));_h=_RD[0]
+R={r[_h.index("Ticker")]:(float(r[_h.index("65-Day Mean")]),float(r[_h.index("1SD Value (90d)")])) for r in _RD[1:]}
 MEMBER_OF={'NVDA':['SPY','XLK','QQEW','QTEC']}
 issues=[];latest={}
 for n,(sym,typ,short,full,desc,comp,spon,why) in enumerate(ISSUES,1):

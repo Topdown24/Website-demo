@@ -3,6 +3,7 @@
 var VIEW='90', IRDIR=1, SORT={key:'ir',dir:1}, D={};
 var ZR=['IR 67 and above','IR 34 to 66','IR 1 to 33','IR 0 to -33','IR -34 to -66','IR -67 and below'];
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function getOpt(u){return fetch(u).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}})}
 function get(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}
 function fmt(n){return n===null||n===undefined?null:(n>0?'+'+n:String(n))}
 function md(s){var p=s.split('-');return (+p[1])+'/'+(+p[2])}
@@ -194,11 +195,13 @@ function irLine(Lt){
 }
 function statRow(Lt){var sr=el('div','statrow');
   [['Close',usd(Lt.price)],['Implied Volatility',Lt.iv===null?'\u2014':Lt.iv+'%']].forEach(function(x){var b=el('div','stat');b.appendChild(el('div','sl',x[0]));b.appendChild(el('div','sv',x[1]));sr.appendChild(b)});return sr}
+function dailyBox(){var dc=(D.comments||{}).daily;var cm=el('div','cbox');cm.appendChild(el('div','cdate',dc&&dc.date?md(dc.date):md(D.latest.as_of)));cm.appendChild(el('div','ctext',dc&&dc.text?dc.text:'Daily comment to come.'));return cm}
+function optionBox(sym){var oc=((D.comments||{}).option||{})[sym];var b=el('div','cbox ocbox');b.appendChild(el('div','cdate',oc&&oc.date?'Weekly option comment \u00b7 '+md(oc.date):'Weekly option comment'));b.appendChild(el('div','ctext',oc&&oc.text?oc.text:'Weekly option comment to come.'));return b}
 function statsComment(me,Lt,sym,opt,noStats){
   var sp=panel(null);
   if(!noStats)sp.appendChild(statRow(Lt));
-  var cm=el('div','cbox');cm.appendChild(el('div','cdate',md(D.latest.as_of)));cm.appendChild(el('div','ctext','Daily comment to come.'));sp.appendChild(cm);
-  if(opt){var oc=el('div','cbox ocbox');oc.appendChild(el('div','cdate','Weekly option comment'));oc.appendChild(el('div','ctext','Weekly option comment to come.'));sp.appendChild(oc)}
+  var cm=dailyBox();sp.appendChild(cm);
+  if(opt&&((D.comments||{}).option||{})[sym]){sp.appendChild(optionBox(sym))}
   return sp;
 }
 function nonRanking(host,me,Lt,sym){
@@ -284,7 +287,7 @@ function pagebody(sym){
   var left=panel(null);left.appendChild(el('h3','','Rotation Ranking'));var r=el('div');r.id='ranking';left.appendChild(r);wrap.appendChild(left);
   var right=el('div','rightcol');
   var sp=panel(null);
-  var cm=el('div','cbox');cm.appendChild(el('div','cdate',md(D.latest.as_of)));cm.appendChild(el('div','ctext','Daily comment to come.'));sp.appendChild(cm);
+  var cm=dailyBox();sp.appendChild(cm);
   right.appendChild(sp);
   var zp=panel('Implied Risk \u2014 last 90 days');zoneChart(zp,sym);right.appendChild(zp);
   var pp=panel('Price \u2014 last 90 days');priceChart(pp,sym);right.appendChild(pp);
@@ -300,8 +303,8 @@ function pagebody(sym){
   });
 }
 
-Promise.all([get('data/issues.json'),get('data/latest.json'),get('data/history.json'),get('data/sponsors.json')]).then(function(a){
-  D.issues=a[0];D.latest=a[1];D.hist=a[2];D.sponsors=a[3];
+Promise.all([get('data/issues.json'),get('data/latest.json'),get('data/history.json'),get('data/sponsors.json'),getOpt('data/comments.json')]).then(function(a){
+  D.issues=a[0];D.latest=a[1];D.hist=a[2];D.sponsors=a[3];D.comments=a[4]||{};
   var sym=document.body.getAttribute('data-symbol'),spg=document.body.getAttribute('data-sponsor');
   shell(sym);
   if(sym)pagebody(sym);

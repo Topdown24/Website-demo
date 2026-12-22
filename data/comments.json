@@ -1,0 +1,12 @@
+{
+ "daily": {
+  "date": "2026-12-22",
+  "text": "Ninety-day readings lean oversold, with most of the 20 issues in Zone 3, where Nasdaq-100 Equal Weight (QQEW) just arrived. Ten-day readings lean overbought, mostly in Zone 4. NVIDIA (NVDA) and Bitcoin ETF (IBIT) are most oversold over 90 days, in Zone 2. Communication Services (XLC) is most overbought, in Zone 4 over 90 days and, with S&P 500 ETF (SPY), in Zone 5 over 10 days."
+ },
+ "option": {
+  "NVDA": {
+   "date": "2026-12-22",
+   "text": "With NVDA in Zone 2, option premiums have expanded due to elevated implied volatilities. Bullish positions are appropriate because even if the issue continues to fall, the bottom is near. Buy/Write is the most favored strategy here. Next in line are Underwrite and Bull Spreads. Look for opportunities in issues you favor fundamentally."
+  }
+ }
+}
