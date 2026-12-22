@@ -1,6 +1,6 @@
 /* Shared code: ranking, histogram, page shell. No outside libraries or links. */
 (function(){
-var VIEW='90', SORT={key:'ir',dir:1}, D={};
+var VIEW='90', IRDIR=1, SORT={key:'ir',dir:1}, D={};
 var ZR=['IR 67 and above','IR 34 to 66','IR 1 to 33','IR 0 to -33','IR -34 to -66','IR -67 and below'];
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function get(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}
@@ -20,12 +20,15 @@ function buildRanking(host,scope,cur,withButtons){
   host.innerHTML='';
   if(withButtons){
     var b=el('div','btns');
-    ['90','10'].forEach(function(v){var x=el('button',VIEW===v?'on':'',v+'-Day');x.onclick=function(){VIEW=v;SORT={key:'ir',dir:1};refresh()};b.appendChild(x)});
+    ['90','10'].forEach(function(v){var x=el('button',VIEW===v?'on':'',v+'-Day');x.onclick=function(){VIEW=v;SORT={key:'ir',dir:IRDIR};refresh()};b.appendChild(x)});
+    var ar=el('span','dirbtns');
+    [['\u25B2',1,'Overbought on top'],['\u25BC',-1,'Oversold on top']].forEach(function(a){var x=el('button','arrow'+(SORT.key==='ir'&&SORT.dir===a[1]?' on':''),a[0]);x.title=a[2];x.setAttribute('aria-label',a[2]);x.onclick=function(){IRDIR=a[1];SORT={key:'ir',dir:IRDIR};refresh()};ar.appendChild(x)});
+    b.appendChild(ar);
     host.appendChild(b);
   }
   var t=el('table','rank'),hr=el('tr');
   var cols=[['sym','Symbol'],['name','Name'],['ir','IR','n'],['zone','Zone','n'],['m3','3Mo ('+md(D.latest.three_month_date)+')','n']];
-  cols.forEach(function(c){var th=el('th',c[2]||'',c[1]);th.onclick=function(){SORT=(SORT.key===c[0])?{key:c[0],dir:-SORT.dir}:{key:c[0],dir:(c[0]==='zone')?-1:1};refresh()};hr.appendChild(th)});
+  cols.forEach(function(c){var th=el('th',c[2]||'',c[1]);if(c[0]==='ir')th.style.cursor='default';th.onclick=function(){if(c[0]==='ir')return;SORT=(SORT.key===c[0])?{key:c[0],dir:-SORT.dir}:{key:c[0],dir:(c[0]==='zone')?-1:1};refresh()};hr.appendChild(th)});
   var cg=el('colgroup');['82px','','52px','58px','92px'].forEach(function(w){var c=el('col');if(w)c.style.width=w;cg.appendChild(c)});t.appendChild(cg);t.appendChild(hr);
   var rows=scope.map(function(i){return {i:i,r:rd(i.symbol)}});
   function val(x){var k=SORT.key;return k==='sym'?x.i.symbol:k==='name'?x.i.short:k==='ir'?x.r.ir:k==='zone'?x.r.z:x.r.m3}
@@ -286,6 +289,15 @@ function pagebody(sym){
   var zp=panel('Implied Risk \u2014 last 90 days');zoneChart(zp,sym);right.appendChild(zp);
   var pp=panel('Price \u2014 last 90 days');priceChart(pp,sym);right.appendChild(pp);
   wrap.appendChild(right);host.appendChild(wrap);
+  /* Compare and Contrast: the companion security's Implied Risk and price charts */
+  me.companions.forEach(function(cs){
+    var ci=D.issues.filter(function(i){return i.symbol===cs})[0];if(!ci)return;
+    var cb=el('div','ccblock');cb.appendChild(el('div','cctitle','Compare and Contrast'));
+    var nm=el('div','ccname');nm.appendChild(link(cs,'',ci.full+' ('+cs+')'));cb.appendChild(nm);host.appendChild(cb);
+    var cg=el('div','chartgrid');
+    [[cs+' Implied Risk \u2014 last 90 days',zoneChart],[cs+' Price \u2014 last 90 days',priceChart]].forEach(function(c){var pp=panel(c[0]);c[1](pp,cs);cg.appendChild(pp)});
+    host.appendChild(cg);
+  });
 }
 
 Promise.all([get('data/issues.json'),get('data/latest.json'),get('data/history.json'),get('data/sponsors.json')]).then(function(a){
