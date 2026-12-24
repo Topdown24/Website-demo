@@ -1,12 +1,12 @@
-# Weekly Option Comment Rules (NVDA) — v1, 2026-12-22
+# NVDA Option Comment Rules — v2, 2026-12-23 (now updated daily)
 
 ## What it is
-One short comment about NVDA's option strategy, written from NVDA's own position (not the Phase Chart). Shown on the NVDA page. A separate daily comment covers the market read (see Daily_Commentary_Instructions.md).
+One short comment about NVDA's option strategy (replaced each trading day), written from NVDA's own position (not the Phase Chart). Shown on the NVDA page. A separate daily comment covers the market read (see Daily_Commentary_Instructions.md).
 
-## Schedule
-- Built after the **last trading day's** data download of the week (Friday; Thursday when Friday is a market holiday), ready for the Monday version of the website.
-- Dated to that trading day. It stays up until the next one replaces it.
-- Compares that day's reading with the **day before** (Friday vs Thursday). Only committed days count.
+## Schedule (changed 12/23 by William)
+- **Updated every trading day**, after that day's data is committed. A comment that stays up for a week goes stale and misleads readers.
+- Dated to that trading day; replaced the next trading day.
+- Compares today's reading with the **prior trading day**. Only committed days count.
 
 ## Inputs (all from the sheet)
 - NVDA 90-day IR, today.
@@ -45,9 +45,11 @@ Join the parts in this order: **Opening → Strategy Tip → Top Strategy → Ot
 - Closes by zone family: Zones 3–4 "wait for better opportunities"; Zones 2 and 5 "look for opportunities in issues you favor fundamentally"; Zones 1 and 6 "now is the time to act".
 
 ## Variety and fallbacks
-- If the half zone, set and direction are the same as last week's, swap in a different Opening or Close from another set of the same half zone (parts must stand alone). Log the swap.
+- Direction may flip back and forth from day to day. That is correct: the 10-day IR is the crude read of the volatility level, so the comment reflects whether you should be a buyer or seller of options that day. (William, 12/23)
+- Repeat-text swap (different Opening or Close when the half zone, set and direction match the previous comment): undecided now that comments are daily. Parts still must stand alone so a swap stays possible.
 - If the chosen set has not been written yet, use the lowest written set for that half zone and direction (noted in the log).
 
 ## Open items
 - William is still writing Strategy Tips (second half of the table), sets 2 and 3, and polishing wording. Comments are short by design until the first runs have been reviewed.
+- William's note: the 10-day IR often trends before reversing at the extremes. Possible later refinement for direction near extremes; check the charts first. Not implemented.
 - Tools: `tools/option_comment.py` assembles the comment; `data/comments.json` feeds the site.

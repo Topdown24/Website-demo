@@ -195,7 +195,7 @@ function irLine(Lt){
 function statRow(Lt){var sr=el('div','statrow');
   [['Close',usd(Lt.price)],['Implied Volatility',Lt.iv===null?'\u2014':Lt.iv+'%']].forEach(function(x){var b=el('div','stat');b.appendChild(el('div','sl',x[0]));b.appendChild(el('div','sv',x[1]));sr.appendChild(b)});return sr}
 function dailyBox(){var dc=(D.comments||{}).daily;var cm=el('div','cbox');cm.appendChild(el('div','cdate',dc&&dc.date?md(dc.date):md(D.latest.as_of)));cm.appendChild(el('div','ctext',dc&&dc.text?dc.text:'Daily comment to come.'));return cm}
-function optionBox(sym){var oc=((D.comments||{}).option||{})[sym];var b=el('div','cbox ocbox');b.appendChild(el('div','cdate',oc&&oc.date?'Weekly option comment \u00b7 '+md(oc.date):'Weekly option comment'));b.appendChild(el('div','ctext',oc&&oc.text?oc.text:'Weekly option comment to come.'));return b}
+function optionBox(sym){var oc=((D.comments||{}).option||{})[sym];var b=el('div','cbox ocbox');b.appendChild(el('div','cdate',oc&&oc.date?'Option comment \u00b7 '+md(oc.date):'Option comment'));b.appendChild(el('div','ctext',oc&&oc.text?oc.text:'Option comment to come.'));return b}
 function statsComment(me,Lt,sym,opt,noStats){
   var sp=panel(null);
   if(!noStats)sp.appendChild(statRow(Lt));
