@@ -1,5 +1,5 @@
 """Nightly check: recompute IR readings from stored prices and compare with the sheet.
-usage: python3 check_day.py PRICE_HISTORY.json IR_HISTORY.json READINGS.json [OLD_IR_HISTORY.json [OLD_PRICE_HISTORY.json]]
+usage: python3 check_day.py PRICE_HISTORY.json IR_HISTORY.json READINGS.json [OLD_IR_HISTORY.json [OLD_PRICE_HISTORY.json [TRIMMED_DATE]]]
 READINGS.json = list of IR Readings rows (header + 20) from the sheet.
 OLD_IR_HISTORY.json supplies the one close that the commit trims from Price History."""
 import json,sys,math
@@ -8,6 +8,7 @@ def load(p):
 PH,IH,RD=load(sys.argv[1]),load(sys.argv[2]),json.load(open(sys.argv[3]))
 OLD=load(sys.argv[4]) if len(sys.argv)>4 else None
 OLDPH=load(sys.argv[5]) if len(sys.argv)>5 else None
+OLDDATE=sys.argv[6] if len(sys.argv)>6 else '2026-09-21'
 F90=math.sqrt(90)/math.sqrt(365);F10=math.sqrt(10)/math.sqrt(365)
 blk={};cur=None
 for r in PH:
@@ -21,7 +22,7 @@ if OLDPH:
     c2=None
     for r in OLDPH:
         if r and str(r[0]).startswith('==='): c2=r[0].split()[1]; continue
-        if c2 and len(r)>=3 and r[1]=='2026-09-21' and c2 not in oldpx: oldpx[c2]=(r[1],float(r[2]))
+        if c2 and len(r)>=3 and r[1]==OLDDATE and (c2 not in oldpx or oldpx[c2][1] is None): oldpx[c2]=(r[1],float(r[2]))
 def zone(x): return 1 if x>=67 else 2 if x>=34 else 3 if x>0 else 4 if x>-34 else 5 if x>-67 else 6
 def ir(dist): return max(-99,min(99,round(-dist*100/3)))
 hdr=RD[0];ix={h:i for i,h in enumerate(hdr)}
