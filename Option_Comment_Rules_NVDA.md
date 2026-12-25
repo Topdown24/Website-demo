@@ -53,3 +53,12 @@ Join the parts in this order: **Opening → Strategy Tip → Top Strategy → Ot
 - William is still writing Strategy Tips (second half of the table), sets 2 and 3, and polishing wording. Comments are short by design until the first runs have been reviewed.
 - William's note: the 10-day IR often trends before reversing at the extremes. Possible later refinement for direction near extremes; check the charts first. Not implemented.
 - Tools: `tools/option_comment.py` assembles the comment; `data/comments.json` feeds the site.
+
+## Performance log (added 12/24)
+- Sheet tab "NVDA Option Log" (main sheet): one row per trading day with the comment, NVDA close, 90-day and 10-day IR, half-zone, direction, set, top strategy. Row added each night when the site is built.
+- Forward-change columns: next day, 21, 42 and 63 trading days (about 1, 2 and 3 months).
+- Planned: green/red cell per interval showing whether the top strategy (stock + options together where both are part of it) would be profitable, estimated from price, stored IV and a standard option-pricing model. For William's demonstration only, not for circulation; these are estimates, not quoted option prices.
+- Strikes are defined by strategy, to be set by William. So far: Buy Calls and Buy Puts at the money; Buy/Write sells the call one strike above at the money to leave room for appreciation; spreads near the money, at most 5 points wide (still to decide).
+- Site text stays general. No option prices are quoted (after-hours quotes change at the open).
+- Decided 12/24 (William, option B): each comment gets three separate positions, a 30-, 60- and 90-day option, each closed at its own expiry. Each result is a clean price test at expiry (no mark-to-market). Premium estimated on day one from the stored IV, scaled by time; the same IV is used for all three expiries. The 90-day column shows the full three-month hold.
+- Scoreboard idea: count greens vs reds per interval for a rough view of how the recommendations fared.

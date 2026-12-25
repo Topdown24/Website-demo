@@ -1,12 +1,12 @@
 {
  "daily": {
-  "date": "2026-12-23",
-  "text": "Ninety-day readings lean oversold, with 12 of the 20 issues in Zones 2 and 3, though Industrials (XLI) crossed into Zone 4. Ten-day readings lean overbought, mostly in Zone 4, while Industrials (XLI) fell into Zone 5. Bitcoin ETF (IBIT) and NVIDIA (NVDA) are most oversold over 90 days, in Zone 2. S&P 500 ETF (SPY) is most overbought over 10 days, in Zone 5."
+  "date": "2026-12-24",
+  "text": "Ninety-day readings lean oversold, with 11 of the 20 issues in Zone 3, where NVIDIA (NVDA) and Bitcoin ETF (IBIT) slipped from Zone 2. Ten-day readings lean overbought, with half the issues in Zone 5 after seven fell into it today. Communication Services (XLC) is most overbought on both measures, in Zone 4 over 90 days and Zone 5 over 10. Long-Term Treasury ETF (TLT) is the lone 10-day issue in Zone 2."
  },
  "option": {
   "NVDA": {
-   "date": "2026-12-23",
-   "text": "With NVDA in Zone 2, option premiums have shrunk due to falling implied volatility. With the issue rising off its lows, hedged bullish positions are appropriate. Bull Spreads are the most favored strategy here. Next in line are Buy/Write and Underwrite. Look for opportunities in issues you favor fundamentally."
+   "date": "2026-12-24",
+   "text": "With NVDA in Zone 3, option premiums have fallen as the issue recovers. Reversion to the mean has taken hold, so hedged bullish positions remain applicable. Bull Spreads are the most favored strategy here. Next in line are Buy/Write, Underwrite and Write Straddles/Combos. It might be time to wait for better opportunities."
   }
  }
 }
