@@ -163,11 +163,11 @@ function zoneChart(host,sym){
 }
 function hasData(arr){return arr&&arr.some(function(v){return v!==null&&v!==undefined})}
 function nodata(host,msg){host.appendChild(el('div','building',msg))}
-function lineChart(host,dates,series,fmtY,label){
+function lineChart(host,dates,series,fmtY,label,flip){
   var W=600,Ht=230,L=52,R=10,T=10,B=28,pw=W-L-R,ph=Ht-T-B,all=[];
   series.forEach(function(s){s.v.forEach(function(v){if(v!==null&&v!==undefined)all.push(v)})});
   var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
-  var n=dates.length;function X(i){return L+pw*i/(n-1)}function Y(v){return T+ph*(1-(v-lo)/(hi-lo))}
+  var n=dates.length;function X(i){return L+pw*i/(n-1)}function Y(v){var f=(v-lo)/(hi-lo);return T+ph*(flip?f:1-f)}
   var svg=sv('svg',{viewBox:'0 0 '+W+' '+Ht,width:'100%',role:'img','aria-label':label});
   for(var k=0;k<=4;k++){var v=lo+(hi-lo)*k/4,y=Y(v);sv('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:'#22304d','stroke-width':1},svg);stx(svg,L-6,y+4,fmtY(v),{'text-anchor':'end','font-size':'11',fill:'#8d9ab5'})}
   series.forEach(function(s){var pts=[],last=-1;s.v.forEach(function(v,i){if(v!==null&&v!==undefined){pts.push(X(i)+','+Y(v));last=i}});
@@ -179,7 +179,7 @@ function lineChart(host,dates,series,fmtY,label){
 function priceChart(host,sym){var H=D.hist;if(!hasData(H.price[sym]))return nodata(host,'Building history');lineChart(host,H.dates,[{v:H.price[sym],c:'#6fb1ff'}],function(v){return v.toFixed(2)},'Price chart for '+sym)}
 function ivChart(host,sym){var H=D.hist;if(!hasData(H.iv[sym]))return nodata(host,'Building history');lineChart(host,H.dates,[{v:H.iv[sym],c:'#e5b83c'}],function(v){return Math.round(v)+'%'},'Implied volatility chart for '+sym)}
 function irChart(host,sym){var H=D.hist;if(!hasData(H.ir90[sym])&&!hasData(H.ir10[sym]))return nodata(host,'Building history. IR readings begin once implied volatility entries start.');
-  lineChart(host,H.dates,[{v:H.ir90[sym],c:'#6fb1ff'},{v:H.ir10[sym],c:'#fff'}],function(v){return Math.round(v)},'Implied Risk history for '+sym);
+  lineChart(host,H.dates,[{v:H.ir90[sym],c:'#6fb1ff'},{v:H.ir10[sym],c:'#fff'}],function(v){return Math.round(v)},'Implied Risk history for '+sym,true);
   var lg=el('div','legend');lg.appendChild(el('span','','Blue: 90-day IR'));lg.appendChild(el('span','','White: 10-day IR'));host.appendChild(lg)}
 function usd(n){return n===null||n===undefined?'\u2014':'$'+Number(n).toFixed(2)}
 function panel(title,cls){var p=el('div','panel '+(cls||''));if(title)p.appendChild(el('h3','',title));return p}
