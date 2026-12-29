@@ -1,11 +1,11 @@
 {
  "daily": {
-  "date": "2026-12-28",
-  "text": "Ninety-day readings lean oversold, with 11 of the 20 issues on that side, while most of SPX sits overbought. Bitcoin ETF (IBIT) moved back into Zone 2 as most oversold; Communication Services (XLC) is most overbought, in Zone 4. Ten-day readings are broadly overbought, with 18 of 20 in Zones 4 and 5, led by S&P 500 ETF (SPY) in Zone 5. Long-Term Treasury ETF (TLT) is most oversold over 10 days, in Zone 3."
+  "date": "2026-12-29",
+  "text": "Ninety-day readings lean oversold, with 11 of the 20 issues on that side, while most of SPX sits overbought. Bitcoin ETF (IBIT) is most oversold, in Zone 2; Communication Services (XLC) is most overbought, in Zone 4. Ten-day readings remain broadly overbought, with 18 of 20 in Zones 4 and 5, led by Energy (XLE) in Zone 5. Financials (XLF) and Industrials (XLI) eased into Zone 4. Long-Term Treasury ETF (TLT) is most oversold over 10 days, in Zone 3."
  },
  "option": {
   "NVDA": {
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "text": "With NVDA in Zone 3, option premiums have expanded due to elevated implied volatilities. We've slipped below neutral, but momentum could switch any day. Write Straddles/Combos are the most favored strategy here. Next in line are Underwrite, Buy/Write and Bull Spreads. It might be time to wait for better opportunities."
   }
  }
